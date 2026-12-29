@@ -3,6 +3,7 @@ import { env } from "../config/env.js";
 import {
     OTP_EXPIRY_MS,
     OTP_LIMIT_WINDOW_MS,
+    OTP_MAX_ATTEMPTS,
     OTP_MAX_PER_WINDOW,
     OTP_RESEND_WAIT_MS,
 } from "../config/otp.js";
@@ -11,7 +12,7 @@ import { sequelize } from "../database/connection.js";
 import * as otpRepository from "../repositories/otp.repository.js";
 import * as userRepository from "../repositories/user.repository.js";
 import { generateOTP } from "../utils/generate-otp.js";
-import { hashData } from "../utils/hash.js";
+import { compareHash, hashData } from "../utils/hash.js";
 
 const plural = (count: number, unit: string) =>
     `${count} ${unit}${count === 1 ? "" : "s"}`;
@@ -88,7 +89,7 @@ export const sendOtp = async (email: string) => {
         const now = Date.now();
         await assertCanRequestOtp(user.id, now, transaction);
 
-        const code = generateOTP();
+        const code = generateOTP();        
         await otpRepository.createOtp(
             {
                 userId: user.id,
@@ -106,4 +107,70 @@ export const sendOtp = async (email: string) => {
     }
 
     return { retryAfterSeconds: OTP_RESEND_WAIT_MS / 1000 };
+};
+
+export const verifyOtp = async (email: string, otp: string): Promise<void> => {
+    const attemptsLeft = await sequelize.transaction(async (transaction) => {
+        // The row lock stops parallel guesses from bypassing the attempt limit.
+        const user = await userRepository.findByEmailForUpdate(
+            email,
+            transaction,
+        );
+        if (!user) {
+            throw new AppError(
+                404,
+                "USER_NOT_FOUND",
+                "No account found with this email",
+            );
+        }
+        if (user.emailVerified) {
+            throw new AppError(
+                409,
+                "EMAIL_ALREADY_VERIFIED",
+                "This email is already verified",
+            );
+        }
+
+        // Only the newest code is valid; requesting a new one replaces the old.
+        const latest = await otpRepository.findNthLatestByUserId(
+            user.id,
+            1,
+            transaction,
+        );
+        const now = new Date();
+        if (!latest || latest.expiresAt <= now) {
+            throw new AppError(
+                400,
+                "OTP_EXPIRED",
+                "This code has expired. Please request a new one",
+            );
+        }
+        if (latest.attempts >= OTP_MAX_ATTEMPTS) {
+            throw new AppError(
+                429,
+                "OTP_ATTEMPTS_EXCEEDED",
+                "Too many incorrect attempts. Please request a new code",
+            );
+        }
+
+        if (!(await compareHash(otp, latest.otpHash))) {
+            const attempts = latest.attempts + 1;
+            await latest.update({ attempts }, { transaction });
+            return OTP_MAX_ATTEMPTS - attempts;
+        }
+
+        await latest.update({ verifiedAt: now }, { transaction });
+        await user.update(
+            { emailVerified: true, emailVerifiedAt: now },
+            { transaction },
+        );
+        return null;
+    });
+
+    // Thrown after the commit: throwing inside would roll back the attempt count.
+    if (attemptsLeft !== null) {
+        throw new AppError(400, "INVALID_OTP", "Incorrect verification code", {
+            attemptsLeft,
+        });
+    }
 };

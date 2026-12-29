@@ -1,0 +1,39 @@
+import { fileURLToPath } from "node:url";
+import swaggerJsdoc from "swagger-jsdoc";
+import { env } from "./env.js";
+
+export const swaggerSpec = swaggerJsdoc({
+  failOnErrors: true,
+  definition: {
+    openapi: "3.0.3",
+    info: { title: "CommerceFlow Auth Service", version: "1.0.0" },
+    servers: [{ url: `http://localhost:${env.PORT}/api/v1` }],
+    components: {
+      schemas: {
+        Error: {
+          type: "object",
+          required: ["success", "code", "message"],
+          properties: {
+            success: { type: "boolean", example: false },
+            code: { type: "string", example: "VALIDATION_ERROR" },
+            message: { type: "string", example: "Validation failed" },
+            errors: {
+              type: "array",
+              description: "Only present on validation errors",
+              items: {
+                type: "object",
+                properties: {
+                  field: { type: "string" },
+                  message: { type: "string" },
+                },
+              },
+            },
+            data: { type: "object", description: "Extra error details" },
+          },
+        },
+      },
+    },
+  },
+  // .ts when running with tsx, .js after the build
+  apis: [fileURLToPath(new URL("../routes/*.{ts,js}", import.meta.url))],
+});

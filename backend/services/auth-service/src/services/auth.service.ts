@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import * as userRepository from "../repositories/user.repository.js";
 import Role from "../models/role.model.js";
 import { AppError } from "../errors/app-error.js";
+import { compareHash } from "../utils/hash.js";
 
 interface RegisterInput {
   name: string;
@@ -9,6 +10,10 @@ interface RegisterInput {
   password: string;
 }
 
+interface LginInput {
+  email: string;
+  password: string;
+}
 export const register = async (input: RegisterInput) => {
   const existingUser = await userRepository.findByEmail(input.email);
 
@@ -41,3 +46,32 @@ export const register = async (input: RegisterInput) => {
     status: user.status,
   };
 };
+
+
+export const login = async (input: LoginInput) => {
+  const user = await userRepository.findByEmail(input.email);
+
+  if (!user || !(await compareHash(input.password, user.passwordHash))) {
+    throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
+  }
+
+  if (user.status !== "ACTIVE") {
+    throw new AppError(403, "ACCOUNT_NOT_ACTIVE", "Your account is not active");
+  }
+
+  if (!user.emailVerified) {
+    throw new AppError(
+      403,
+      "EMAIL_NOT_VERIFIED",
+      "Please verify your email before logging in",
+    );
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    status: user.status,
+  };
+};
+

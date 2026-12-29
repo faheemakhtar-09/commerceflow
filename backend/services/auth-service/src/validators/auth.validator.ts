@@ -13,3 +13,8 @@ export const registerSchema = z.object({
   password: z.string().min(12).max(72),
 });
 
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(12).max(72),
+});
