@@ -35,7 +35,7 @@ Each user has one role: `CUSTOMER`, `VENDOR` or `ADMIN`. New users are customers
 
 ## Setup
 
-You need Node.js 22.12 or later, and PostgreSQL.
+You need Node.js 22.15 or later, and PostgreSQL.
 
 **1. Install dependencies** from the root folder:
 
@@ -76,7 +76,19 @@ node --env-file=.env --import tsx src/database/seed.ts
 npm run dev
 ```
 
-**6. Start the frontend** from the root folder, in another terminal:
+**6. Start the API Gateway** from the root folder, in another terminal:
+
+```bash
+cp backend/api-gateway/.env.example backend/api-gateway/.env
+```
+
+In the new `.env`, set `JWT_ACCESS_SECRET` to the same value as in the Auth Service, then run:
+
+```bash
+npm run dev:gateway
+```
+
+**7. Start the frontend** from the root folder, in another terminal:
 
 ```bash
 npm run dev:frontend
@@ -85,7 +97,7 @@ npm run dev:frontend
 | | URL |
 | --- | --- |
 | Frontend | <http://localhost:5173> |
-| Auth API | <http://localhost:4001/api/v1> |
+| API (through the gateway) | <http://localhost:4000/api/v1> |
 | API docs (Swagger) | <http://localhost:4001/api-docs> |
 
 In development, verification codes are printed in the Auth Service terminal.

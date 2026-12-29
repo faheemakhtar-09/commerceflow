@@ -6,10 +6,12 @@
   "workspaces": [
     "frontend",
     "backend",
+    "backend/api-gateway",
     "backend/services/*",
     "backend/packages/*"
   ],
   "scripts": {
+    "dev:gateway": "npm run dev --workspace=@commerceflow/api-gateway",
     "dev:frontend": "npm run dev --workspace=frontend",
     "build:frontend": "npm run build --workspace=frontend"
   }
