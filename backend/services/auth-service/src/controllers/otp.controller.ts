@@ -8,13 +8,16 @@ export const sendOtp = async (
     next: NextFunction,
 ) => {
     try {
-        const { email } = sendOtpSchema.parse(req.body);
+        const { email, purpose } = sendOtpSchema.parse(req.body);
 
-        const data = await otpService.sendOtp(email);
+        const data = await otpService.sendOtp(email, purpose);
 
         return res.status(200).json({
             success: true,
-            message: "Verification code sent",
+            message:
+                purpose === "PASSWORD_RESET"
+                    ? "If an account exists for this email, a code has been sent"
+                    : "Verification code sent",
             data,
         });
     } catch (error) {
@@ -28,9 +31,18 @@ export const verifyOtp = async (
     next: NextFunction,
 ) => {
     try {
-        const { email, otp } = verifyOtpSchema.parse(req.body);
+        const { email, purpose, otp } = verifyOtpSchema.parse(req.body);
 
-        await otpService.verifyOtp(email, otp);
+        if (purpose === "PASSWORD_RESET") {
+            const data = await otpService.verifyPasswordReset(email, otp);
+            return res.status(200).json({
+                success: true,
+                message: "Code verified. You can now reset your password",
+                data,
+            });
+        }
+
+        await otpService.verifyEmail(email, otp);
 
         return res.status(200).json({
             success: true,

@@ -1,13 +1,14 @@
 import { Router } from "express";
 import {
-    register, login
+    register, login, refresh, logout, me
 } from "../controllers/auth.controller.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
 
 const router = Router();
-
+// register 
 /**
  * @openapi
- * /register:
+ * /auth/register:
  *   post:
  *     summary: Register a new customer
  *     tags: [Auth]
@@ -41,7 +42,7 @@ router.post("/register", register);
 // login
 /**
  * @openapi
- * /login:
+ * /auth/login:
  *   post:
  *     summary: Login customer
  *     tags: [Auth]
@@ -60,12 +61,11 @@ router.post("/register", register);
  *                 example: user@example.com
  *               password:
  *                 type: string
- *                 minLength: 12
  *                 maxLength: 72
  *                 example: StrongPass1234
  *     responses:
  *       200:
- *         description: Login successful
+ *         description: Login successful. Returns an access token and sets the refresh token cookie
  *       400:
  *         description: Validation failed
  *         content:
@@ -78,7 +78,60 @@ router.post("/register", register);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Account not active or email not verified
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
  */
 router.post("/login", login);
+
+// refresh
+/**
+ * @openapi
+ * /auth/refresh-token:
+ *   post:
+ *     summary: Get a new access token using the refresh token cookie
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Token refreshed
+ *       401:
+ *         description: Refresh token missing, expired or already used
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
+router.post("/refresh-token", refresh);
+
+/**
+ * @openapi
+ * /auth/logout:
+ *   post:
+ *     summary: End the session and clear the refresh token cookie
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Logged out
+ */
+router.post("/logout", logout);
+
+/**
+ * @openapi
+ * /auth/me:
+ *   get:
+ *     summary: Get the logged-in user
+ *     tags: [Auth]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200:
+ *         description: Current user
+ *       401:
+ *         description: Access token missing, invalid or expired
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
+router.get("/me", authenticate, me);
 
 export default router;

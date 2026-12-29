@@ -1,17 +1,22 @@
 import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../database/connection.js";
+import type { OtpPurpose } from "../config/otp.js";
 
-class EmailVerificationOtp extends Model {
+class Otp extends Model {
   declare id: string;
   declare userId: string;
+  declare purpose: OtpPurpose;
   declare otpHash: string;
   declare expiresAt: Date;
   declare attempts: number;
   declare verifiedAt: Date | null;
+  /** SHA-256 of the token that allows one password reset. */
+  declare resetTokenHash: string | null;
+  declare resetTokenExpiresAt: Date | null;
   declare readonly createdAt: Date;
 }
 
-EmailVerificationOtp.init(
+Otp.init(
   {
     id: {
       type: DataTypes.UUID,
@@ -22,6 +27,10 @@ EmailVerificationOtp.init(
       type: DataTypes.UUID,
       allowNull: false,
       field: "user_id",
+    },
+    purpose: {
+      type: DataTypes.STRING(30),
+      allowNull: false,
     },
     otpHash: {
       type: DataTypes.STRING,
@@ -43,13 +52,23 @@ EmailVerificationOtp.init(
       allowNull: true,
       field: "verified_at",
     },
+    resetTokenHash: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+      field: "reset_token_hash",
+    },
+    resetTokenExpiresAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "reset_token_expires_at",
+    },
   },
   {
     sequelize,
-    tableName: "email_verification_otps",
+    tableName: "otps",
     timestamps: true,
     underscored: true,
   }
 );
 
-export default EmailVerificationOtp;
+export default Otp;

@@ -1,5 +1,6 @@
 import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../database/connection.js";
+import type Role from "./role.model.js";
 
 class User extends Model {
   declare id: string;
@@ -10,6 +11,9 @@ class User extends Model {
   declare status: string;
   declare emailVerified: boolean;
   declare emailVerifiedAt: Date | null;
+  declare readonly createdAt: Date;
+  /** Only loaded by queries that include it. */
+  declare role: Role;
 }
 
 User.init(

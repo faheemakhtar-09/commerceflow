@@ -7,14 +7,16 @@ export const emailSchema = z
   .max(255)
   .transform((v) => v.toLowerCase());
 
+export const passwordSchema = z.string().min(12).max(72);
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: emailSchema,
-  password: z.string().min(12).max(72),
+  password: passwordSchema,
 });
 
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(12).max(72),
+  password: z.string().min(1).max(72),
 });

@@ -1,12 +1,16 @@
 import { Router } from "express";
 import authRoute from "./auth.routes.js";
 import otpRoutes from "./otp.routes.js";
+import passwordRoutes from "./password.routes.js";
+import roleRoutes from "./role.routes.js";
+import userRoutes from "./user.routes.js";
 
 const router = Router();
-//auths
-router.use("/", authRoute)
-// otp
-router.use("/", otpRoutes)
+router.use("/auth", authRoute);
+router.use("/otp", otpRoutes);
+router.use("/password", passwordRoutes);
+router.use("/users", userRoutes);
+router.use("/roles", roleRoutes);
 router.get("/test", (_req, res) => {
     res.status(200).json({
         success: true,

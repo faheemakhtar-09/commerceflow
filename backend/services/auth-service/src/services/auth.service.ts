@@ -3,6 +3,8 @@ import * as userRepository from "../repositories/user.repository.js";
 import Role from "../models/role.model.js";
 import { AppError } from "../errors/app-error.js";
 import { compareHash } from "../utils/hash.js";
+import * as tokenService from "./token.service.js";
+import { getActiveUser, toUserResponse } from "./user.service.js";
 
 interface RegisterInput {
   name: string;
@@ -10,7 +12,7 @@ interface RegisterInput {
   password: string;
 }
 
-interface LginInput {
+interface LoginInput {
   email: string;
   password: string;
 }
@@ -47,9 +49,8 @@ export const register = async (input: RegisterInput) => {
   };
 };
 
-
 export const login = async (input: LoginInput) => {
-  const user = await userRepository.findByEmail(input.email);
+  const user = await userRepository.findByEmailWithRole(input.email);
 
   if (!user || !(await compareHash(input.password, user.passwordHash))) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
@@ -67,11 +68,9 @@ export const login = async (input: LoginInput) => {
     );
   }
 
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    status: user.status,
-  };
+  const tokens = await tokenService.startSession(user.id, user.role.name);
+  return { user: toUserResponse(user), ...tokens };
 };
 
+export const getCurrentUser = async (userId: string) =>
+  toUserResponse(await getActiveUser(userId));

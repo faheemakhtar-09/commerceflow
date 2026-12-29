@@ -4,7 +4,7 @@ import { sequelize } from "../database/connection.js";
 class Role extends Model {
   declare id: string;
   declare name: string;
-  declare description: string;
+  declare description: string | null;
 }
 
 Role.init(

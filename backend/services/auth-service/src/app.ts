@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env.js";
@@ -7,6 +8,7 @@ import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js
 
 const app = express();
 app.use(express.json());
+app.use(cookieParser());
 
 if (env.NODE_ENV !== "production") {
   app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

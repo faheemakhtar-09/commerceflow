@@ -1,6 +1,7 @@
 import User from "./user.model.js";
 import Role from "./role.model.js";
-import EmailVerificationOtp from "./email-verification-otp.model.js";
+import Otp from "./otp.model.js";
+import RefreshToken from "./refresh-token.model.js";
 
 Role.hasMany(User, {
   foreignKey: "roleId",
@@ -12,12 +13,22 @@ User.belongsTo(Role, {
   as: "role",
 });
 
-User.hasMany(EmailVerificationOtp, {
+User.hasMany(Otp, {
   foreignKey: "userId",
-  as: "emailOtps",
+  as: "otps",
 });
 
-EmailVerificationOtp.belongsTo(User, {
+Otp.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+User.hasMany(RefreshToken, {
+  foreignKey: "userId",
+  as: "refreshTokens",
+});
+
+RefreshToken.belongsTo(User, {
   foreignKey: "userId",
   as: "user",
 });
@@ -25,5 +36,6 @@ EmailVerificationOtp.belongsTo(User, {
 export {
   User,
   Role,
-  EmailVerificationOtp,
+  Otp,
+  RefreshToken,
 };

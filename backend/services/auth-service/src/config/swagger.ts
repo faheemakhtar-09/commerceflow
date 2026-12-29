@@ -9,6 +9,27 @@ export const swaggerSpec = swaggerJsdoc({
     info: { title: "CommerceFlow Auth Service", version: "1.0.0" },
     servers: [{ url: `http://localhost:${env.PORT}/api/v1` }],
     components: {
+      securitySchemes: {
+        bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      },
+      responses: Object.fromEntries(
+        Object.entries({
+          BadRequest: "Validation failed",
+          Unauthorized: "Access token missing, invalid or expired",
+          Forbidden: "Admin access required",
+          NotFound: "Not found",
+        }).map(([name, description]) => [
+          name,
+          {
+            description,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Error" },
+              },
+            },
+          },
+        ]),
+      ),
       schemas: {
         Error: {
           type: "object",

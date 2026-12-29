@@ -1,37 +1,57 @@
-import type { Transaction } from "sequelize";
-import EmailVerificationOtp from "../models/email-verification-otp.model.js";
+import { Op, type Transaction } from "sequelize";
+import type { OtpPurpose } from "../config/otp.js";
+import Otp from "../models/otp.model.js";
 
 interface CreateOtpInput {
     userId: string;
+    purpose: OtpPurpose;
     otpHash: string;
     expiresAt: Date;
 }
 
 // position 1 is the newest code, 2 the one before it, and so on.
-export const findNthLatestByUserId = async (
+export const findNthLatest = async (
     userId: string,
+    purpose: OtpPurpose,
     position: number,
-    transaction?: Transaction,
+    transaction: Transaction,
 ) => {
-    return EmailVerificationOtp.findOne({
-        where: { userId },
+    return Otp.findOne({
+        where: { userId, purpose },
         order: [["createdAt", "DESC"]],
         offset: position - 1,
-        transaction: transaction ?? null,
+        transaction,
     });
 };
 
 export const createOtp = async (
     input: CreateOtpInput,
-    transaction?: Transaction,
+    transaction: Transaction,
 ) => {
-    return EmailVerificationOtp.create(
+    return Otp.create({ ...input, attempts: 0 }, { transaction });
+};
+
+// The row lock stops two requests from using the same token.
+export const findByResetTokenHashForUpdate = async (
+    resetTokenHash: string,
+    transaction: Transaction,
+) => {
+    return Otp.findOne({
+        where: { resetTokenHash },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+    });
+};
+
+export const clearResetTokensByUserId = async (
+    userId: string,
+    transaction: Transaction,
+) => {
+    await Otp.update(
+        { resetTokenHash: null, resetTokenExpiresAt: null },
         {
-            userId: input.userId,
-            otpHash: input.otpHash,
-            expiresAt: input.expiresAt,
-            attempts: 0,
+            where: { userId, resetTokenHash: { [Op.ne]: null } },
+            transaction,
         },
-        { transaction: transaction ?? null },
     );
 };
