@@ -17,6 +17,8 @@ const envSchema = z.object({
   TRUSTED_PROXIES: z.coerce.number().int().min(0).default(0),
 
   AUTH_SERVICE_URL: z.url({ protocol: /^https?$/ }),
+  CATALOG_SERVICE_URL: z.url({ protocol: /^https?$/ }),
+  THEME_SERVICE_URL: z.url({ protocol: /^https?$/ }),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

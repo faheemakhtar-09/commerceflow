@@ -9,6 +9,7 @@ import {
   requestId,
   requestLogger,
 } from "./middlewares/request.middleware.js";
+import docsRoutes from "./routes/docs.js";
 import routes from "./routes/index.js";
 
 const app = express();
@@ -30,6 +31,10 @@ app.use(
 );
 app.use(generalLimiter);
 app.use(rejectUnsafePaths);
+
+if (env.NODE_ENV !== "production") {
+  app.use("/api-docs", docsRoutes);
+}
 
 // Do not add express.json(): request bodies are streamed to the services.
 app.use("/api/v1", routes);

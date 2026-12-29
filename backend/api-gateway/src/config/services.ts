@@ -5,6 +5,8 @@ interface Service {
   url: string;
   /** Paths under /api/v1 that this service handles. */
   paths: string[];
+  /** Swagger page path under /api-docs, in development only. */
+  docsPath: string;
 }
 
 // To add a service, add it here and add its URL to env.ts.
@@ -13,6 +15,19 @@ export const services: Service[] = [
     name: "auth-service",
     url: env.AUTH_SERVICE_URL,
     paths: ["/auth", "/otp", "/password", "/users", "/roles"],
+    docsPath: "/auth",
+  },
+  {
+    name: "catalog-service",
+    url: env.CATALOG_SERVICE_URL,
+    paths: ["/products", "/categories", "/brands"],
+    docsPath: "/catalog",
+  },
+  {
+    name: "theme-service",
+    url: env.THEME_SERVICE_URL,
+    paths: ["/themes"],
+    docsPath: "/themes",
   },
 ];
 
@@ -25,6 +40,14 @@ export const PUBLIC_PATHS = [
   "/otp",
   "/password/forgot",
   "/password/reset",
+];
+
+// Anyone can read these, but changing them needs a valid access token.
+export const PUBLIC_READ_PATHS = [
+  "/products",
+  "/categories",
+  "/brands",
+  "/themes/active",
 ];
 
 // Paths where passwords or codes could be guessed, or messages sent in bulk.

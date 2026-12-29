@@ -7,6 +7,13 @@ export const markPublic: RequestHandler = (_req, res, next) => {
   next();
 };
 
+export const markReadsPublic: RequestHandler = (req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    res.locals.isPublic = true;
+  }
+  next();
+};
+
 export const authenticateUnlessPublic: RequestHandler = (req, res, next) => {
   if (res.locals.isPublic) {
     next();

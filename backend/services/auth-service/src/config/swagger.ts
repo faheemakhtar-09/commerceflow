@@ -1,13 +1,13 @@
 import { fileURLToPath } from "node:url";
 import swaggerJsdoc from "swagger-jsdoc";
-import { env } from "./env.js";
 
 export const swaggerSpec = swaggerJsdoc({
   failOnErrors: true,
   definition: {
     openapi: "3.0.3",
     info: { title: "CommerceFlow Auth Service", version: "1.0.0" },
-    servers: [{ url: `http://localhost:${env.PORT}/api/v1` }],
+    // Relative, so it also works when opened through the API Gateway.
+    servers: [{ url: "/api/v1" }],
     components: {
       securitySchemes: {
         bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },

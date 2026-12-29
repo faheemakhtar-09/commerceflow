@@ -4,13 +4,18 @@ import { SERVICE_TIMEOUT_MS } from "../config/limits.js";
 import { AppError } from "../errors/app-error.js";
 import { sendError } from "./error.middleware.js";
 
-export const forwardTo = (name: string, url: string): RequestHandler => {
+export const forwardTo = (
+  name: string,
+  url: string,
+  // Express removes the matched prefix from the path, but services expect it.
+  pathRewrite: (path: string, req: Request) => string = (_path, req) =>
+    req.originalUrl,
+): RequestHandler => {
   const proxy = createProxyMiddleware<Request, Response>({
     target: url,
     changeOrigin: true,
     proxyTimeout: SERVICE_TIMEOUT_MS,
-    // Express removes the matched prefix from the path, but services expect it.
-    pathRewrite: (_path, req) => req.originalUrl,
+    pathRewrite,
     on: {
       // Also covers services that are down or time out. The library does not
       // pass these errors to next(), so the response is sent here.

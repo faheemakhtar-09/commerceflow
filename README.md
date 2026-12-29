@@ -18,7 +18,8 @@ The API Gateway is the single entry point to the backend. It passes each request
 | --- | --- |
 | Auth | Accounts, login, passwords and roles |
 | Vendor | Vendor accounts |
-| Catalog | Products |
+| Catalog | Products, categories and brands |
+| Theme | The look of the site: colors, font and logo |
 | Inventory | Stock |
 | Order | Customer orders |
 | Payment | Payments |
@@ -43,11 +44,13 @@ You need Node.js 22.15 or later, and PostgreSQL.
 npm install
 ```
 
-**2. Create the database** in `psql`, with your own password:
+**2. Create the databases** in `psql`, with your own password:
 
 ```sql
 CREATE USER commerceflow WITH PASSWORD 'change_me';
 CREATE DATABASE auth_db OWNER commerceflow;
+CREATE DATABASE catalog_db OWNER commerceflow;
+CREATE DATABASE theme_db OWNER commerceflow;
 ```
 
 **3. Configure the Auth Service:**
@@ -76,7 +79,36 @@ node --env-file=.env --import tsx src/database/seed.ts
 npm run dev
 ```
 
-**6. Start the API Gateway** from the root folder, in another terminal:
+**6. Set up and start the Catalog Service** from the root folder, in another terminal:
+
+```bash
+cd backend/services/catalog-service
+cp .env.example .env
+```
+
+In `.env`, set `DB_PASSWORD`, and set `JWT_ACCESS_SECRET` to the same value as in the Auth Service. Then run:
+
+```bash
+npm run migrate
+npm run seed   # optional: sample categories and brands
+npm run dev
+```
+
+**7. Set up and start the Theme Service** from the root folder, in another terminal:
+
+```bash
+cd backend/services/theme-service
+cp .env.example .env
+```
+
+Set `DB_PASSWORD` and `JWT_ACCESS_SECRET` in `.env` as in step 6. Then run:
+
+```bash
+npm run migrate   # also adds the default theme
+npm run dev
+```
+
+**8. Start the API Gateway** from the root folder, in another terminal:
 
 ```bash
 cp backend/api-gateway/.env.example backend/api-gateway/.env
@@ -88,7 +120,7 @@ In the new `.env`, set `JWT_ACCESS_SECRET` to the same value as in the Auth Serv
 npm run dev:gateway
 ```
 
-**7. Start the frontend** from the root folder, in another terminal:
+**9. Start the frontend** from the root folder, in another terminal:
 
 ```bash
 npm run dev:frontend
@@ -98,19 +130,42 @@ npm run dev:frontend
 | --- | --- |
 | Frontend | <http://localhost:5173> |
 | API (through the gateway) | <http://localhost:4000/api/v1> |
-| API docs (Swagger) | <http://localhost:4001/api-docs> |
+| Auth API docs (Swagger) | <http://localhost:4000/api-docs/auth> |
+| Catalog API docs (Swagger) | <http://localhost:4000/api-docs/catalog> |
+| Theme API docs (Swagger) | <http://localhost:4000/api-docs/themes> |
 
 In development, verification codes are printed in the Auth Service terminal.
 
-### Create an admin
+### Create an admin or vendor
 
-Register and verify an account, then run this in `auth_db`:
+Register and verify an account, then run this in `auth_db`, with `ADMIN` or `VENDOR`:
 
 ```sql
 UPDATE users
 SET role_id = (SELECT id FROM roles WHERE name = 'ADMIN')
 WHERE email = 'you@example.com';
 ```
+
+Log in again afterwards, because the role is stored in the access token.
+
+## Catalog
+
+| | Who can do it |
+| --- | --- |
+| Read active products, categories and brands | Everyone |
+| Create products | Vendors |
+| Change or delete a product | The vendor who owns it, and admins |
+| Change categories and brands | Admins |
+
+New products are drafts, which only their vendor and admins can see. Set the status to `ACTIVE` to publish one. Stock quantities belong to the Inventory Service, so the catalog does not store them.
+
+To run the Catalog Service tests, create a database named `catalog_test_db` in the same way as `catalog_db`, then run `npm test` in its folder.
+
+## Themes
+
+Admins create themes and choose which one is active. The active theme applies to the whole site, and anyone can read it at `/api/v1/themes/active`. There is always exactly one: activating a theme replaces the previous one, and the active theme cannot be deleted.
+
+To run the Theme Service tests, create a database named `theme_test_db` in the same way as `theme_db`, then run `npm test` in its folder.
 
 ## Project structure
 
