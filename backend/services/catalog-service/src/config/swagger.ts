@@ -31,6 +31,36 @@ export const swaggerSpec = swaggerJsdoc({
         ]),
       ),
       schemas: {
+        CategoryInput: {
+          type: "object",
+          required: ["name"],
+          properties: {
+            name: { type: "string", minLength: 2, maxLength: 100, example: "Shoes" },
+            nameHi: { type: "string", nullable: true, maxLength: 100, example: "जूते" },
+            slug: {
+              type: "string",
+              maxLength: 120,
+              pattern: "^[a-z0-9]+(-[a-z0-9]+)*$",
+              description: "Used in page addresses. Made from the name if left out",
+              example: "shoes",
+            },
+            description: {
+              type: "string",
+              nullable: true,
+              maxLength: 500,
+              example: "Footwear of all kinds",
+            },
+            imageUrl: { type: "string", format: "uri", nullable: true },
+            sortOrder: {
+              type: "integer",
+              minimum: 0,
+              maximum: 9999,
+              default: 100,
+              description: "Lower numbers come first",
+            },
+            showInMenu: { type: "boolean", default: true },
+          },
+        },
         Error: {
           type: "object",
           required: ["success", "code", "message"],

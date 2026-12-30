@@ -41,7 +41,7 @@ beforeEach(async () => {
   await Product.destroy({ where: {} });
   await Category.destroy({ where: {} });
   await Brand.destroy({ where: {} });
-  categoryId = (await Category.create({ name: "Shoes" })).id;
+  categoryId = (await Category.create({ name: "Shoes", slug: "shoes" })).id;
   brandId = (await Brand.create({ name: "Acme" })).id;
 });
 
@@ -67,7 +67,7 @@ describe.each([
       .send({ name: "Outdoor", description: "Outside" })
       .expect(200);
     const read = await request(app).get(`${url}/${id}`).expect(200);
-    expect(read.body.data[key]).toEqual({
+    expect(read.body.data[key]).toMatchObject({
       id,
       name: "Outdoor",
       description: "Outside",
@@ -106,6 +106,61 @@ describe.each([
       .set("Authorization", admin)
       .expect(409);
     expect(res.body.code).toBe(`${code}_IN_USE`);
+  });
+});
+
+describe("category menu fields", () => {
+  const url = `${api}/categories`;
+  const create = (data: object) =>
+    request(app).post(url).set("Authorization", admin).send(data);
+
+  test("are saved, with a slug made from the name", async () => {
+    const res = await create({ name: "Home & Kitchen" }).expect(201);
+    expect(res.body.data.category).toMatchObject({
+      nameHi: null,
+      slug: "home-kitchen",
+      imageUrl: null,
+      sortOrder: 100,
+      showInMenu: true,
+    });
+    const fields = {
+      name: "Toys",
+      nameHi: "खिलौने",
+      slug: "kids-toys",
+      imageUrl: "https://example.com/toys.jpg",
+      sortOrder: 1,
+      showInMenu: false,
+    };
+    const toys = await create(fields).expect(201);
+    expect(toys.body.data.category).toMatchObject(fields);
+  });
+
+  test("the list is in menu order, then by name", async () => {
+    await create({ name: "Books" }).expect(201);
+    await create({ name: "Toys", sortOrder: 1 }).expect(201);
+    const res = await request(app).get(url).expect(200);
+    expect(
+      res.body.data.categories.map((c: { name: string }) => c.name),
+    ).toEqual(["Toys", "Books", "Shoes"]);
+  });
+
+  test("renaming keeps the slug, so links still work", async () => {
+    const res = await request(app)
+      .put(`${url}/${categoryId}`)
+      .set("Authorization", admin)
+      .send({ name: "Footwear" })
+      .expect(200);
+    expect(res.body.data.category.slug).toBe("shoes");
+  });
+
+  test("slugs are unique, valid and required", async () => {
+    const taken = await create({ name: "Boots", slug: "shoes" }).expect(409);
+    expect(taken.body.code).toBe("CATEGORY_SLUG_TAKEN");
+    const missing = await create({ name: "खिलौने" }).expect(400);
+    expect(missing.body.code).toBe("CATEGORY_SLUG_REQUIRED");
+    for (const slug of ["", "Big Shoes", "a--b", "-a", "a/b"]) {
+      await create({ name: "Boots", slug }).expect(400);
+    }
   });
 });
 

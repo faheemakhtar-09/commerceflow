@@ -22,12 +22,7 @@ const adminOnly = [authenticate, requireRole("ADMIN")];
  *       required: true
  *       content:
  *         application/json:
- *           schema:
- *             type: object
- *             required: [name]
- *             properties:
- *               name: { type: string, minLength: 2, maxLength: 100, example: Shoes }
- *               description: { type: string, nullable: true, maxLength: 500, example: Footwear of all kinds }
+ *           schema: { $ref: '#/components/schemas/CategoryInput' }
  *     responses:
  *       201:
  *         description: Category created
@@ -35,7 +30,7 @@ const adminOnly = [authenticate, requireRole("ADMIN")];
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       409:
- *         description: A category with this name already exists
+ *         description: Another category has this name or slug
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
@@ -46,7 +41,7 @@ router.post("/", adminOnly, createCategory);
  * @openapi
  * /categories:
  *   get:
- *     summary: List categories
+ *     summary: List categories in menu order
  *     tags: [Categories]
  *     responses:
  *       200:
@@ -74,7 +69,7 @@ router.get("/:id", getCategory);
  * @openapi
  * /categories/{id}:
  *   put:
- *     summary: Replace the name and description of a category (admin only)
+ *     summary: Replace the details of a category (admin only). The slug stays the same if it is left out
  *     tags: [Categories]
  *     security: [{ bearerAuth: [] }]
  *     parameters:
@@ -83,12 +78,7 @@ router.get("/:id", getCategory);
  *       required: true
  *       content:
  *         application/json:
- *           schema:
- *             type: object
- *             required: [name]
- *             properties:
- *               name: { type: string, minLength: 2, maxLength: 100, example: Shoes }
- *               description: { type: string, nullable: true, maxLength: 500, example: Footwear of all kinds }
+ *           schema: { $ref: '#/components/schemas/CategoryInput' }
  *     responses:
  *       200:
  *         description: Category updated
@@ -97,7 +87,7 @@ router.get("/:id", getCategory);
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409:
- *         description: A category with this name already exists
+ *         description: Another category has this name or slug
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
