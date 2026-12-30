@@ -141,7 +141,7 @@ After the first setup, one command from the root folder starts the gateway and a
 npm run dev:backend
 ```
 
-In development, login and verification codes are printed in the Auth Service terminal, or on the `auth` lines of `dev:backend`. Sending them by SMS or email is not built yet.
+In development, login and verification codes are printed in the Auth Service terminal, or on the `auth` lines of `dev:backend`. Email codes are also sent by email, with the `EMAIL_` settings in the Auth Service `.env`. Sending codes by SMS is not built yet.
 
 ### Create an admin or vendor
 

@@ -8,10 +8,13 @@ import {
     RESET_TOKEN_EXPIRY_MS,
     type OtpPurpose,
 } from "../config/otp.js";
+import { createCodeEmail } from "../emails/code-email.js";
+import { getEmailTheme } from "../emails/email-theme.js";
 import { AppError } from "../errors/app-error.js";
 import { sequelize } from "../database/connection.js";
 import * as otpRepository from "../repositories/otp.repository.js";
 import * as userRepository from "../repositories/user.repository.js";
+import { sendEmail } from "./email.service.js";
 import { generateOTP } from "../utils/generate-otp.js";
 import { compareHash, hashData } from "../utils/hash.js";
 import { assertCanRequestCode, assertCodeUsable } from "../utils/otp-rules.js";
@@ -64,16 +67,40 @@ const findUserForOtp = async (
     return user;
 };
 
+const sendCodeEmail = async (
+    email: string,
+    purpose: OtpPurpose,
+    code: string,
+): Promise<void> => {
+    try {
+        const theme = await getEmailTheme();
+        await sendEmail({
+            to: email,
+            ...createCodeEmail(purpose, code, theme),
+        });
+    } catch (error) {
+        console.error(
+            `Could not send the ${purpose} email:`,
+            error instanceof Error ? error.message : error,
+        );
+        throw new AppError(
+            503,
+            "EMAIL_NOT_SENT",
+            "We could not send the email. Please try again",
+        );
+    }
+};
+
 const issueOtp = async (email: string, purpose: OtpPurpose): Promise<void> => {
     // Hashed before the lookup so unknown emails take about as long as known ones.
     const code = generateOTP();
     const otpHash = await hashData(code, 10);
 
-    await sequelize.transaction(async (transaction) => {
+    const otp = await sequelize.transaction(async (transaction) => {
         const user = await findUserForOtp(email, purpose, transaction);
         const now = Date.now();
         await assertCanRequestOtp(user.id, purpose, now, transaction);
-        await otpRepository.createOtp(
+        return otpRepository.createOtp(
             {
                 userId: user.id,
                 purpose,
@@ -84,9 +111,23 @@ const issueOtp = async (email: string, purpose: OtpPurpose): Promise<void> => {
         );
     });
 
-    // TODO: send the code by email. Until then it is only visible in development.
     if (env.NODE_ENV === "development") {
         console.log(`[DEV] ${purpose} code for ${email}: ${code}`);
+    }
+
+    if (purpose === "PASSWORD_RESET") {
+        // Not awaited: the extra time would reveal that the account exists.
+        // A failure is already logged.
+        sendCodeEmail(email, purpose, code).catch(() => {});
+        return;
+    }
+
+    try {
+        await sendCodeEmail(email, purpose, code);
+    } catch (error) {
+        // Nobody received this code, so a new one can be requested at once.
+        await otp.destroy();
+        throw error;
     }
 };
 
