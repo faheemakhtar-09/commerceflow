@@ -2,12 +2,15 @@ import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import { NavLink } from 'react-router'
 import { useMenuCategories } from '../catalog/use-categories'
-import { SALE } from '../config/menu'
 import { useLanguage } from '../i18n/language-context'
+import { SiteLink } from '../menu/SiteLink'
+import { useMenus } from '../menu/use-menus'
 
+/** The categories, then the header links that admins add. */
 export const CategoryMenu = () => {
   const { t } = useLanguage()
   const { categories } = useMenuCategories()
+  const { header } = useMenus()
 
   return (
     <Box
@@ -43,9 +46,11 @@ export const CategoryMenu = () => {
             {label}
           </NavLink>
         ))}
-        <NavLink to={SALE.path} style={{ fontWeight: 700 }}>
-          {t(SALE.label)}
-        </NavLink>
+        {header.map(({ id, label, url }) => (
+          <SiteLink key={id} url={url}>
+            <strong>{label}</strong>
+          </SiteLink>
+        ))}
       </Container>
     </Box>
   )

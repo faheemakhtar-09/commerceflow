@@ -9,12 +9,19 @@ import { RegisterPage } from '../pages/auth/RegisterPage'
 import { HomePage } from '../pages/HomePage'
 import { MessagePage } from '../pages/MessagePage'
 
-// Linked from the header, but not built yet.
+// Linked from the header or footer, but not built yet.
 const comingSoonPaths = [
   '/bag',
   '/search',
   '/sale',
   '/category/:slug',
+  '/contact',
+  '/returns',
+  '/track-order',
+  '/about',
+  '/sell',
+  '/terms',
+  '/privacy',
 ]
 
 // Loaded only when an admin opens them, so customers do not download them.
@@ -50,6 +57,13 @@ const adminRoutes = {
           lazy: async () => ({
             Component: (await import('../pages/admin/CatalogGroupPages'))
               .BrandsPage,
+          }),
+        },
+        {
+          path: 'links',
+          lazy: async () => ({
+            Component: (await import('../pages/admin/MenuLinksPage'))
+              .MenuLinksPage,
           }),
         },
         {

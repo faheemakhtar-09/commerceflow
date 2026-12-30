@@ -6,7 +6,6 @@ import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
 import { useMenuCategories } from '../catalog/use-categories'
 import { CategoryTile } from '../components/CategoryTile'
-import { SALE } from '../config/menu'
 import { useLanguage } from '../i18n/language-context'
 
 export const HomePage = () => {
@@ -25,7 +24,7 @@ export const HomePage = () => {
           >
             {t('heroText')}
           </Typography>
-          <Button component={Link} to={SALE.path} variant="contained" size="large">
+          <Button component={Link} to="/sale" variant="contained" size="large">
             {t('shopSale')}
           </Button>
         </Container>

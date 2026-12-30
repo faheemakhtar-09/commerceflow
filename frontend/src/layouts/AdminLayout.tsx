@@ -1,4 +1,5 @@
 import CategoryIcon from '@mui/icons-material/CategoryOutlined'
+import LinkIcon from '@mui/icons-material/Link'
 import MenuIcon from '@mui/icons-material/Menu'
 import PaletteIcon from '@mui/icons-material/PaletteOutlined'
 import PeopleIcon from '@mui/icons-material/PeopleOutlined'
@@ -22,6 +23,7 @@ const MENU = [
   { label: 'products', path: '/admin/products', Icon: ProductIcon },
   { label: 'categories', path: '/admin/categories', Icon: CategoryIcon },
   { label: 'brands', path: '/admin/brands', Icon: BrandIcon },
+  { label: 'menuLinks', path: '/admin/links', Icon: LinkIcon },
   { label: 'users', path: '/admin/users', Icon: PeopleIcon },
   { label: 'themes', path: '/admin/themes', Icon: PaletteIcon },
 ] as const

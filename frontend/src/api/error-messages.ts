@@ -23,6 +23,7 @@ const MESSAGE_BY_CODE: Record<string, MessageKey> = {
   CATEGORY_NOT_FOUND: 'alreadyDeleted',
   BRAND_NOT_FOUND: 'alreadyDeleted',
   THEME_NOT_FOUND: 'alreadyDeleted',
+  MENU_ITEM_NOT_FOUND: 'alreadyDeleted',
   PRODUCT_NOT_FOUND: 'alreadyDeleted',
   CANNOT_CHANGE_OWN_STATUS: 'ownStatus',
   NETWORK_ERROR: 'networkError',

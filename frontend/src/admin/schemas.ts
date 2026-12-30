@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MENU_SECTIONS } from '../api/menus'
 import type { MessageKey } from '../i18n/messages'
 
 // Error messages are keys, so forms can show them in the chosen language.
@@ -25,6 +26,12 @@ const optionalLink = z.union(
   error('linkError'),
 )
 
+const sortOrder = z
+  .number(error('sortOrderError'))
+  .int(error('sortOrderError'))
+  .min(0, error('sortOrderError'))
+  .max(9999, error('sortOrderError'))
+
 export const brandSchema = z.object({ name, description })
 
 export const categorySchema = z.object({
@@ -37,12 +44,34 @@ export const categorySchema = z.object({
     .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, error('linkNameError')),
   description,
   imageUrl: optionalLink,
-  sortOrder: z
-    .number(error('sortOrderError'))
-    .int(error('sortOrderError'))
-    .min(0, error('sortOrderError'))
-    .max(9999, error('sortOrderError')),
+  sortOrder,
   showInMenu: z.boolean(),
+})
+
+export const menuItemSchema = z.object({
+  section: z.enum(MENU_SECTIONS),
+  label: z
+    .string()
+    .trim()
+    .min(1, error('linkTextError'))
+    .max(60, error('linkTextError')),
+  labelHi: z.string().trim().max(60, error('linkTextError')),
+  // The same rule as the API: a page on this site, or a full link.
+  url: z
+    .string()
+    .trim()
+    .max(2048, error('linkUrlError'))
+    .pipe(
+      z.union(
+        [
+          z.string().regex(/^\/(?![/\\])[^\s\\]*$/),
+          z.url({ protocol: /^https?$/ }),
+        ],
+        error('linkUrlError'),
+      ),
+    ),
+  sortOrder,
+  isActive: z.boolean(),
 })
 
 export const themeSchema = z.object({
