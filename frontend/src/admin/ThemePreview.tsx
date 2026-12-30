@@ -48,7 +48,7 @@ export const ThemePreview = ({ theme }: { theme: SiteTheme }) => {
             {/* Looks like buttons, but there is nothing to click. */}
             <Box inert sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               <Button size="small" variant="contained">
-                {t('shopSale')}
+                {t('addToCart')}
               </Button>
               <Button size="small" variant="outlined">
                 {t('login')}

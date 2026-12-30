@@ -1,68 +1,93 @@
+import ClockIcon from '@mui/icons-material/AccessTime'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
-import Skeleton from '@mui/material/Skeleton'
-import Typography from '@mui/material/Typography'
-import { Link } from 'react-router'
-import { useMenuCategories } from '../catalog/use-categories'
-import { CategoryTile } from '../components/CategoryTile'
+import { AskFamily } from '../home/AskFamily'
+import { CategoryRow } from '../home/CategoryRow'
+import { DEALS, SIDE_OFFERS, WIDE_OFFERS } from '../home/dummy-data'
+import { HeroSlides } from '../home/HeroSlides'
+import { OfferCard } from '../home/OfferCard'
+import { PopularProducts } from '../home/PopularProducts'
+import { ProductGrid } from '../home/ProductGrid'
+import { Section } from '../home/Section'
+import { ServiceStrip } from '../home/ServiceStrip'
 import { useLanguage } from '../i18n/language-context'
-import { SellBanner } from '../seller/SellBanner'
+import { storeWidth } from '../layouts/store-width'
 
 export const HomePage = () => {
-  const { t } = useLanguage()
-  const { categories, isPending } = useMenuCategories()
+  const { t, language } = useLanguage()
 
   return (
-    <>
-      <Box sx={{ bgcolor: 'background.section', py: { xs: 5, md: 9 } }}>
-        <Container maxWidth="xl">
-          <Typography variant="h1" sx={{ maxWidth: '18em', textWrap: 'balance' }}>
-            {t('heroTitle')}
-          </Typography>
-          <Typography
-            sx={{ mt: 1.5, mb: 3, color: 'text.secondary', fontSize: '1.15rem' }}
+    <Container
+      maxWidth={false}
+      sx={{ ...storeWidth, pt: { xs: 2, md: 3 }, pb: { xs: 5, md: 8 } }}
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { lg: '2.05fr 1fr' },
+          gap: 2.5,
+        }}
+      >
+        <HeroSlides />
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { sm: '1fr 1fr', lg: '1fr' },
+            gap: 2.5,
+          }}
+        >
+          {SIDE_OFFERS.map(({ title, text, ...offer }) => (
+            <OfferCard
+              key={offer.image}
+              {...offer}
+              title={title[language]}
+              text={text[language]}
+            />
+          ))}
+        </Box>
+      </Box>
+      <ServiceStrip />
+
+      <Section title="shopByCategory">
+        <CategoryRow />
+      </Section>
+
+      <Section
+        title="newYearDeals"
+        highlight
+        aside={
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontWeight: 500 }}
           >
-            {t('heroText')}
-          </Typography>
-          <Button component={Link} to="/sale" variant="contained" size="large">
-            {t('shopSale')}
-          </Button>
-        </Container>
+            <ClockIcon fontSize="small" color="primary" />
+            {t('dealsEnd')}
+          </Box>
+        }
+      >
+        <ProductGrid products={DEALS} badge />
+      </Section>
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { md: '1fr 1fr' },
+          gap: 2.5,
+          mt: { xs: 5, md: 7 },
+        }}
+      >
+        {WIDE_OFFERS.map(({ title, text, link, ...offer }) => (
+          <OfferCard
+            key={offer.image}
+            {...offer}
+            title={title[language]}
+            text={text[language]}
+            linkText={link[language]}
+          />
+        ))}
       </Box>
 
-      {(isPending || categories.length > 0) && (
-        <Container
-          maxWidth="xl"
-          component="section"
-          sx={{ py: { xs: 4, md: 6 } }}
-        >
-          <Typography variant="h2" sx={{ mb: 2 }}>
-            {t('shopByCategory')}
-          </Typography>
-          <Box
-            sx={{
-              display: 'grid',
-              gap: 2,
-              gridTemplateColumns: {
-                xs: 'repeat(2, 1fr)',
-                sm: 'repeat(3, 1fr)',
-                lg: 'repeat(6, 1fr)',
-              },
-            }}
-          >
-            {isPending &&
-              [1, 2, 3, 4, 5, 6].map((tile) => (
-                <Skeleton key={tile} variant="rounded" height={88} />
-              ))}
-            {categories.map((category) => (
-              <CategoryTile key={category.id} {...category} />
-            ))}
-          </Box>
-        </Container>
-      )}
-
-      <SellBanner />
-    </>
+      <PopularProducts />
+      <AskFamily />
+    </Container>
   )
 }

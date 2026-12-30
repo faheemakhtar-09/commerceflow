@@ -3,6 +3,7 @@ import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import { useMenuCategories } from '../catalog/use-categories'
 import { useLanguage } from '../i18n/language-context'
+import { storeWidth } from '../layouts/store-width'
 import { SiteLink } from '../menu/SiteLink'
 import { useMenus } from '../menu/use-menus'
 
@@ -31,8 +32,9 @@ export const StoreFooter = () => {
       }}
     >
       <Container
-        maxWidth="xl"
+        maxWidth={false}
         sx={{
+          ...storeWidth,
           display: 'grid',
           gap: 4,
           gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' },
@@ -42,7 +44,7 @@ export const StoreFooter = () => {
           <Typography sx={{ fontSize: '1.25rem', fontWeight: 700 }}>
             CommerceFlow
           </Typography>
-          <Typography>{t('footerText')}</Typography>
+          <Typography sx={{ maxWidth: '18em', mt: 1 }}>{t('footerText')}</Typography>
         </div>
         <Box
           component="nav"
@@ -81,6 +83,7 @@ export const StoreFooter = () => {
               ),
           )}
         </Box>
+        <Typography sx={{ fontSize: '0.875rem' }}>{t('pricesIncludeGst')}</Typography>
       </Container>
     </Box>
   )

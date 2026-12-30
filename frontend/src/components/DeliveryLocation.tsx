@@ -9,6 +9,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import TextField from '@mui/material/TextField'
 import { useState, type SubmitEvent } from 'react'
 import { useLanguage } from '../i18n/language-context'
+import { headerActionStyles } from './header-styles'
 import { useSavedState } from './use-saved-state'
 
 interface Location {
@@ -34,6 +35,8 @@ export const DeliveryLocation = () => {
   const [open, setOpen] = useState(false)
   const [pinInvalid, setPinInvalid] = useState(false)
 
+  const label = location ? `${location.city} ${location.pin}`.trim() : t('addPin')
+
   const close = () => {
     setOpen(false)
     setPinInvalid(false)
@@ -56,24 +59,15 @@ export const DeliveryLocation = () => {
     <>
       <ButtonBase
         onClick={() => setOpen(true)}
-        sx={{ gap: 1.5, borderRadius: 1, textAlign: 'left', font: 'inherit' }}
+        aria-label={`${t('deliverTo')}: ${label}`}
+        sx={headerActionStyles}
       >
-        <PlaceIcon sx={{ color: 'primary.main' }} />
-        <Box component="span" sx={{ lineHeight: 1.3, fontSize: '0.95rem' }}>
-          {t('deliverTo')}
-          <Box
-            component="span"
-            sx={{
-              display: 'block',
-              fontWeight: 600,
-              maxWidth: 180,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {location ? `${location.city} ${location.pin}`.trim() : t('addPin')}
-          </Box>
+        <PlaceIcon fontSize="small" />
+        <Box
+          component="span"
+          sx={{ maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis' }}
+        >
+          {label}
         </Box>
       </ButtonBase>
 

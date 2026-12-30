@@ -2,7 +2,7 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { User } from '../api/auth'
 import { useLogout } from '../auth/use-auth'
@@ -11,7 +11,13 @@ import { SELLER_LINKS } from '../seller/links'
 import { useVendor } from '../seller/use-vendor'
 import { headerActionStyles } from './header-styles'
 
-export const AccountMenu = ({ user }: { user: User }) => {
+interface AccountMenuProps {
+  user: User
+  /** Shown before the name. */
+  icon?: ReactNode
+}
+
+export const AccountMenu = ({ user, icon }: AccountMenuProps) => {
   const { t } = useLanguage()
   const logout = useLogout()
   const { vendor, isAdmin, isPending } = useVendor()
@@ -27,6 +33,7 @@ export const AccountMenu = ({ user }: { user: User }) => {
         aria-expanded={anchor !== null}
         sx={headerActionStyles}
       >
+        {icon}
         <Box
           component="span"
           sx={{

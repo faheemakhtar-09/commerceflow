@@ -26,8 +26,8 @@ export const SearchBar = () => {
         display: 'flex',
         height: 46,
         border: 1,
-        borderColor: 'primary.main',
-        borderRadius: 1,
+        borderColor: 'divider',
+        borderRadius: '8px',
         overflow: 'hidden',
         '&:focus-within': { boxShadow: 2 },
       }}
