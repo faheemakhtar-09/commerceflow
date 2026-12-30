@@ -26,7 +26,7 @@ export const services: Service[] = [
   {
     name: "theme-service",
     url: env.THEME_SERVICE_URL,
-    paths: ["/themes"],
+    paths: ["/themes", "/menus", "/menu-items"],
     docsPath: "/themes",
   },
 ];
@@ -49,6 +49,7 @@ export const PUBLIC_READ_PATHS = [
   "/categories",
   "/brands",
   "/themes/active",
+  "/menus",
 ];
 
 // Paths where passwords or codes could be guessed, or messages sent in bulk.

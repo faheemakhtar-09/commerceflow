@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import swaggerJsdoc from "swagger-jsdoc";
+import { MENU_SECTIONS } from "./menu.js";
 
 export const swaggerSpec = swaggerJsdoc({
   failOnErrors: true,
@@ -31,6 +32,71 @@ export const swaggerSpec = swaggerJsdoc({
         ]),
       ),
       schemas: {
+        MenuItemFields: {
+          type: "object",
+          properties: {
+            section: {
+              type: "string",
+              enum: [...MENU_SECTIONS],
+              description: "HEADER is the top menu. The others are footer columns",
+            },
+            label: { type: "string", maxLength: 60, example: "Contact us" },
+            labelHi: {
+              type: "string",
+              nullable: true,
+              maxLength: 60,
+              example: "संपर्क करें",
+            },
+            url: {
+              type: "string",
+              maxLength: 2048,
+              description: "A page on this site, or a full link to another site",
+              example: "/contact",
+            },
+            sortOrder: {
+              type: "integer",
+              minimum: 0,
+              maximum: 9999,
+              default: 100,
+              description: "Lower numbers come first",
+            },
+            isActive: {
+              type: "boolean",
+              default: true,
+              description: "False hides the link from the site",
+            },
+          },
+        },
+        CreateMenuItem: {
+          allOf: [{ $ref: "#/components/schemas/MenuItemFields" }],
+          required: ["section", "label", "url"],
+        },
+        MenuLinks: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string", format: "uuid" },
+              label: { type: "string", example: "Contact us" },
+              labelHi: { type: "string", nullable: true, example: "संपर्क करें" },
+              url: { type: "string", example: "/contact" },
+            },
+          },
+        },
+        Menus: {
+          type: "object",
+          properties: {
+            header: { $ref: "#/components/schemas/MenuLinks" },
+            footer: {
+              type: "object",
+              properties: {
+                help: { $ref: "#/components/schemas/MenuLinks" },
+                company: { $ref: "#/components/schemas/MenuLinks" },
+                legal: { $ref: "#/components/schemas/MenuLinks" },
+              },
+            },
+          },
+        },
         ThemeFields: {
           type: "object",
           properties: {

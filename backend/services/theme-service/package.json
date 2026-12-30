@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node --env-file=.env dist/server.js",
     "migrate": "node --env-file=.env --import tsx src/database/migrate.ts",
+    "seed": "node --env-file=.env --import tsx src/database/seed.ts",
     "pretest": "DB_NAME=theme_test_db npm run migrate",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand"
   },

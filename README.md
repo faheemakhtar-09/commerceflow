@@ -19,7 +19,7 @@ The API Gateway is the single entry point to the backend. It passes each request
 | Auth | Accounts, login, passwords and roles |
 | Vendor | Vendor accounts |
 | Catalog | Products, categories and brands |
-| Theme | The look of the site: colors, font and logo |
+| Theme | The look of the site: colors, font and logo. Also the header and footer links |
 | Inventory | Stock |
 | Order | Customer orders |
 | Payment | Payments |
@@ -105,6 +105,7 @@ Set `DB_PASSWORD` and `JWT_ACCESS_SECRET` in `.env` as in step 6. Then run:
 
 ```bash
 npm run migrate   # also adds the default theme
+npm run seed      # optional: sample header and footer links
 npm run dev
 ```
 
@@ -174,6 +175,8 @@ To run the Catalog Service tests, create a database named `catalog_test_db` in t
 ## Themes
 
 Admins create themes and choose which one is active. The active theme applies to the whole site, and anyone can read it at `/api/v1/themes/active`. There is always exactly one: activating a theme replaces the previous one, and the active theme cannot be deleted.
+
+The same service stores the header and footer links. Everyone can read the visible ones at `/api/v1/menus`, and admins manage them at `/api/v1/menu-items`.
 
 To run the Theme Service tests, create a database named `theme_test_db` in the same way as `theme_db`, then run `npm test` in its folder.
 
