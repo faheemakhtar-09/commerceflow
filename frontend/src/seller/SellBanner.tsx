@@ -4,7 +4,6 @@ import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
 import { useLanguage } from '../i18n/language-context'
-import { panelButtonStyles, panelStyles } from './panel-styles'
 import { useVendor } from './use-vendor'
 
 /** Invites visitors and customers to sell. Hidden for sellers and admins. */
@@ -17,26 +16,25 @@ export const SellBanner = () => {
   return (
     <Container maxWidth="xl" component="section" sx={{ pt: 3, pb: { xs: 4, md: 6 } }}>
       <Box
-        sx={[
-          panelStyles,
-          {
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 3,
-            px: { xs: 3, md: 6 },
-            py: { xs: 4, md: 5 },
-          },
-        ]}
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 2.5,
+          px: { xs: 2.5, md: 5 },
+          py: { xs: 3, md: 4 },
+          borderRadius: '16px',
+          bgcolor: 'background.section',
+        }}
       >
-        <Box>
-          <Typography variant="h2" sx={{ fontSize: { xs: '1.5rem', md: '2rem' } }}>
-            {t('sellBannerTitle')}
+        <div>
+          <Typography variant="h2">{t('sellBannerTitle')}</Typography>
+          <Typography sx={{ mt: 0.5, color: 'text.secondary' }}>
+            {t('sellBannerText')}
           </Typography>
-          <Typography sx={{ mt: 1 }}>{t('sellBannerText')}</Typography>
-        </Box>
-        <Button component={Link} to="/sell" size="large" sx={panelButtonStyles}>
+        </div>
+        <Button component={Link} to="/sell" variant="outlined" size="large">
           {t('startSelling')}
         </Button>
       </Box>

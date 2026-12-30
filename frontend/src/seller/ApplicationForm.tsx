@@ -9,7 +9,6 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import type { User } from '../api/auth'
 import {
-  BUSINESS_TYPES,
   sendApplication,
   type Vendor,
   type VendorApplication,
@@ -21,10 +20,11 @@ import { zodForm } from '../components/zod-form'
 import { useLanguage } from '../i18n/language-context'
 import type { MessageKey } from '../i18n/messages'
 import { ApplicationDetails } from './ApplicationDetails'
-import { cardStyles } from './panel-styles'
-import { Progress } from './Progress'
+import { BusinessTypeField } from './BusinessTypeField'
+import { cardStyles } from './styles'
 import { applicationSchema, STEPS, type ApplicationForm as Form } from './schema'
 import { STATES } from './states'
+import { StepsPanel } from './StepsPanel'
 import { vendorKey } from './use-vendor'
 
 const LAST_STEP = STEPS.length - 1
@@ -94,165 +94,180 @@ export const ApplicationForm = ({ user, vendor }: ApplicationFormProps) => {
   const choose = { value: '', label: t('choose') }
 
   return (
-    <Box component="form" noValidate onSubmit={submit} sx={cardStyles}>
-      <Progress steps={STEPS.map(({ title }) => title)} current={step} />
-      <Typography
-        ref={heading}
-        tabIndex={-1}
-        variant="h2"
-        sx={{ mb: 3, outline: 'none' }}
-      >
-        {t(STEPS[step].title)}
-      </Typography>
-
-      {step === 0 && (
-        <>
-          <FormField
-            {...register('shopName')}
-            label="shopName"
-            hint="shopNameHint"
-            error={errors.shopName}
-            autoComplete="organization"
-          />
-          <FormField
-            {...register('ownerName')}
-            label="ownerName"
-            error={errors.ownerName}
-            autoComplete="name"
-          />
-          <SelectField
-            {...register('businessType')}
-            label="businessType"
-            error={errors.businessType}
-            options={[
-              choose,
-              ...BUSINESS_TYPES.map((value) => ({ value, label: t(value) })),
-            ]}
-          />
-          <FormField
-            {...register('description')}
-            label="shopDescription"
-            hint="shopDescriptionHint"
-            error={errors.description}
-            multiline
-            minRows={3}
-          />
-        </>
-      )}
-
-      {step === 1 && (
-        <>
-          <Box sx={twoColumns}>
-            <PhoneField {...register('phone')} error={errors.phone} />
-            <FormField
-              {...register('email')}
-              label="email"
-              error={errors.email}
-              type="email"
-              autoComplete="email"
-            />
-          </Box>
-          <FormField
-            {...register('address')}
-            label="pickupAddress"
-            hint="pickupAddressHint"
-            error={errors.address}
-            autoComplete="street-address"
-          />
-          <Box sx={twoColumns}>
-            <FormField
-              {...register('city')}
-              label="city"
-              error={errors.city}
-              autoComplete="address-level2"
-            />
-            <FormField
-              {...register('pin')}
-              label="pin"
-              error={errors.pin}
-              inputMode="numeric"
-              autoComplete="postal-code"
-            />
-          </Box>
-          <SelectField
-            {...register('state')}
-            label="state"
-            error={errors.state}
-            options={[
-              choose,
-              ...Object.entries(STATES).map(([value, hindi]) => ({
-                value,
-                label: language === 'hi' ? hindi : value,
-              })),
-            ]}
-          />
-        </>
-      )}
-
-      {step === LAST_STEP && (
-        <>
-          <Typography sx={{ mb: 2.5, color: 'text.secondary' }}>
-            {t('taxPrivate')}
-          </Typography>
-          <FormField
-            {...register('gstNumber')}
-            label="gstNumber"
-            hint="gstHint"
-            error={errors.gstNumber}
-            autoComplete="off"
-            placeholder="29ABCDE1234F1Z5"
-            sx={upperCase}
-          />
-          <FormField
-            {...register('panNumber')}
-            label="panNumber"
-            hint="panHint"
-            error={errors.panNumber}
-            autoComplete="off"
-            placeholder="ABCDE1234F"
-            sx={upperCase}
-          />
-          <Typography variant="h2" component="h3" sx={{ mt: 4, mb: 2, fontSize: '1.2rem' }}>
-            {t('checkAnswers')}
-          </Typography>
-          <ApplicationDetails
-            application={getValues() as VendorApplication}
-            steps={LAST_STEP}
-            onChange={setStep}
-          />
-          <FormControlLabel
-            control={
-              <Checkbox
-                {...register('acceptTerms')}
-                defaultChecked={getValues('acceptTerms')}
-              />
-            }
-            label={t('acceptTerms')}
-            sx={{ mt: 1 }}
-          />
-          {errors.acceptTerms && (
-            <FormHelperText error role="alert" sx={{ fontSize: '0.9rem' }}>
-              {t(errors.acceptTerms.message as MessageKey)}
-            </FormHelperText>
-          )}
-        </>
-      )}
-
-      <Box sx={{ display: 'flex', gap: 1.5, mt: 3 }}>
-        {step > 0 && (
-          <Button size="large" onClick={() => setStep(step - 1)} sx={{ px: 3 }}>
-            {t('back')}
-          </Button>
-        )}
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={send.isPending}
-          sx={{ minHeight: 52, ml: 'auto', px: 4 }}
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { md: '260px minmax(0, 1fr)' },
+        gap: { xs: 2.5, md: 7 },
+      }}
+    >
+      <StepsPanel title={vendor ? 'sellerFix' : 'applyTitle'} current={step} />
+      <Box component="form" noValidate onSubmit={submit} sx={cardStyles}>
+        <Typography
+          ref={heading}
+          tabIndex={-1}
+          variant="h2"
+          sx={{ mb: 3, outline: 'none' }}
         >
-          {t(step === LAST_STEP ? 'sendApplication' : 'next')}
-        </Button>
+          {t(STEPS[step].title)}
+        </Typography>
+
+        {step === 0 && (
+          <>
+            <Box sx={twoColumns}>
+              <FormField
+                {...register('shopName')}
+                label="shopName"
+                hint="shopNameHint"
+                error={errors.shopName}
+                autoComplete="organization"
+              />
+              <FormField
+                {...register('ownerName')}
+                label="ownerName"
+                error={errors.ownerName}
+                autoComplete="name"
+              />
+            </Box>
+            <BusinessTypeField
+              field={register('businessType')}
+              error={errors.businessType}
+            />
+            <FormField
+              {...register('description')}
+              label="shopDescription"
+              hint="shopDescriptionHint"
+              error={errors.description}
+              multiline
+              minRows={3}
+            />
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <Box sx={twoColumns}>
+              <PhoneField {...register('phone')} error={errors.phone} />
+              <FormField
+                {...register('email')}
+                label="email"
+                error={errors.email}
+                type="email"
+                autoComplete="email"
+              />
+            </Box>
+            <FormField
+              {...register('address')}
+              label="pickupAddress"
+              hint="pickupAddressHint"
+              error={errors.address}
+              autoComplete="street-address"
+            />
+            <Box sx={twoColumns}>
+              <FormField
+                {...register('city')}
+                label="city"
+                error={errors.city}
+                autoComplete="address-level2"
+              />
+              <FormField
+                {...register('pin')}
+                label="pin"
+                error={errors.pin}
+                inputMode="numeric"
+                autoComplete="postal-code"
+              />
+            </Box>
+            <SelectField
+              {...register('state')}
+              label="state"
+              error={errors.state}
+              options={[
+                choose,
+                ...Object.entries(STATES).map(([value, hindi]) => ({
+                  value,
+                  label: language === 'hi' ? hindi : value,
+                })),
+              ]}
+            />
+          </>
+        )}
+
+        {step === LAST_STEP && (
+          <>
+            <Typography sx={{ mb: 2.5, color: 'text.secondary' }}>
+              {t('taxPrivate')}
+            </Typography>
+            <Box sx={twoColumns}>
+              <FormField
+                {...register('gstNumber')}
+                label="gstNumber"
+                hint="gstHint"
+                error={errors.gstNumber}
+                autoComplete="off"
+                placeholder="29ABCDE1234F1Z5"
+                sx={upperCase}
+              />
+              <FormField
+                {...register('panNumber')}
+                label="panNumber"
+                hint="panHint"
+                error={errors.panNumber}
+                autoComplete="off"
+                placeholder="ABCDE1234F"
+                sx={upperCase}
+              />
+            </Box>
+            <Typography variant="h2" component="h3" sx={{ mt: 2, mb: 2, fontSize: '1.125rem' }}>
+              {t('checkAnswers')}
+            </Typography>
+            <ApplicationDetails
+              application={getValues() as VendorApplication}
+              steps={LAST_STEP}
+              onChange={setStep}
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  {...register('acceptTerms')}
+                  defaultChecked={getValues('acceptTerms')}
+                />
+              }
+              label={t('acceptTerms')}
+              sx={{ mt: 1 }}
+            />
+            {errors.acceptTerms && (
+              <FormHelperText error role="alert" sx={{ fontSize: '0.9rem' }}>
+                {t(errors.acceptTerms.message as MessageKey)}
+              </FormHelperText>
+            )}
+          </>
+        )}
+
+        <Box sx={{ display: 'flex', gap: 1.5, mt: 3 }}>
+          {step > 0 && (
+            <Button
+              size="large"
+              sx={{ color: 'text.primary' }}
+              onClick={() => setStep(step - 1)}
+            >
+              {t('back')}
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            loading={send.isPending}
+            sx={{
+              ml: 'auto',
+              flex: { xs: 1, sm: 'none' },
+              minWidth: { sm: 140 },
+            }}
+          >
+            {t(step === LAST_STEP ? 'sendApplication' : 'next')}
+          </Button>
+        </Box>
       </Box>
     </Box>
   )
@@ -261,7 +276,7 @@ export const ApplicationForm = ({ user, vendor }: ApplicationFormProps) => {
 const twoColumns = {
   display: 'grid',
   gridTemplateColumns: { sm: '1fr 1fr' },
-  columnGap: 2,
+  columnGap: 2.5,
 }
 
 const upperCase = { '& input': { textTransform: 'uppercase' } }

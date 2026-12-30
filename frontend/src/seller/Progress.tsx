@@ -16,7 +16,14 @@ export const Progress = ({ steps, current }: ProgressProps) => {
     <Box
       component="ol"
       aria-label={t('stepProgress')}
-      sx={{ display: 'flex', gap: 1, m: 0, mb: 4, p: 0, listStyle: 'none' }}
+      sx={{
+        display: 'flex',
+        gap: 1,
+        m: 0,
+        mb: 4,
+        p: 0,
+        listStyle: 'none',
+      }}
     >
       {steps.map((step, index) => {
         const reached = index <= current
@@ -28,11 +35,11 @@ export const Progress = ({ steps, current }: ProgressProps) => {
             sx={{
               flex: 1,
               minWidth: 0,
-              pt: 1.5,
-              borderTop: 4,
+              pt: 1,
+              borderTop: 3,
               borderColor: reached ? 'primary.main' : 'divider',
               color: reached ? 'text.primary' : 'text.secondary',
-              fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
+              fontSize: '0.875rem',
               fontWeight: index === current ? 600 : 400,
             }}
           >

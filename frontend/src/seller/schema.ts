@@ -57,5 +57,8 @@ export const STEPS = [
     title: 'stepContact',
     fields: ['phone', 'email', 'address', 'city', 'state', 'pin'],
   },
-  { title: 'stepTax', fields: ['gstNumber', 'panNumber', 'acceptTerms'] },
+  {
+    title: 'stepTax',
+    fields: ['gstNumber', 'panNumber', 'acceptTerms'],
+  },
 ] as const

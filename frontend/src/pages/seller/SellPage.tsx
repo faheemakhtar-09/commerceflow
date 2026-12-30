@@ -14,11 +14,6 @@ import kurtaImage from '../../assets/auth/kurta.webp'
 import mixerImage from '../../assets/auth/mixer.webp'
 import phoneImage from '../../assets/auth/phone.webp'
 import { useLanguage } from '../../i18n/language-context'
-import {
-  cardStyles,
-  panelButtonStyles,
-  panelStyles,
-} from '../../seller/panel-styles'
 import { useVendor } from '../../seller/use-vendor'
 
 const BENEFITS = [
@@ -40,40 +35,13 @@ const NEEDED = [
   { Icon: PhoneIcon, label: 'sellNeedContact' },
 ] as const
 
-const threeColumns = {
+const columns = {
   display: 'grid',
   gridTemplateColumns: { md: 'repeat(3, 1fr)' },
-  gap: 2,
+  gap: { xs: 3, md: 5 },
 } as const
 
-const sectionTitle = { mt: { xs: 5, md: 7 }, mb: 2.5, fontSize: '1.75rem' }
-
-const Pictures = () => (
-  // Decorative, so screen readers skip the pictures.
-  <Box
-    sx={{
-      position: 'absolute',
-      top: -40,
-      right: 40,
-      display: { xs: 'none', md: 'grid' },
-      gridTemplateColumns: 'repeat(2, 200px)',
-      gap: 2.5,
-      transform: 'rotate(-10deg)',
-      '& img': {
-        display: 'block',
-        width: '100%',
-        height: 'auto',
-        borderRadius: '24px',
-        boxShadow: '0 20px 40px rgb(0 0 0 / 0.3)',
-      },
-      '& img:nth-of-type(even)': { transform: 'translateY(44px)' },
-    }}
-  >
-    {[bagImage, mixerImage, phoneImage, kurtaImage].map((src) => (
-      <img key={src} src={src} alt="" width={377} height={377} />
-    ))}
-  </Box>
-)
+const sectionTitle = { mt: { xs: 6, md: 9 }, mb: 3 }
 
 /** Explains selling on the site. Everyone can open it. */
 export const SellPage = () => {
@@ -81,84 +49,95 @@ export const SellPage = () => {
   const { vendor, isAdmin, isPending } = useVendor()
 
   return (
-    <Box sx={{ maxWidth: 1180, mx: 'auto', pb: 4 }}>
+    <>
       <Box
-        sx={[
-          panelStyles,
-          {
-            display: 'flex',
-            alignItems: 'center',
-            minHeight: { xs: 340, md: 440 },
-            px: { xs: 3, md: 7 },
-            py: 5,
-          },
-        ]}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { md: '1fr 1fr' },
+          alignItems: 'center',
+          gap: { xs: 4, md: 8 },
+        }}
       >
-        <Pictures />
-        <Box sx={{ position: 'relative', maxWidth: { md: '52%' } }}>
+        <div>
           <Typography
             variant="h1"
-            sx={{ letterSpacing: '-0.02em', textWrap: 'balance' }}
+            sx={{
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              lineHeight: 1.2,
+              textWrap: 'balance',
+            }}
           >
             {t('sellTitle')}
           </Typography>
-          <Typography sx={{ mt: 2, fontSize: '1.1rem' }}>{t('sellText')}</Typography>
+          <Typography sx={{ mt: 2, color: 'text.secondary', fontSize: '1.125rem' }}>
+            {t('sellText')}
+          </Typography>
           {!isAdmin && !isPending && (
             <Button
               component={Link}
               to={vendor ? '/sell/status' : '/sell/apply'}
+              variant="contained"
               size="large"
-              sx={[panelButtonStyles, { mt: 4 }]}
+              sx={{ mt: 3.5 }}
             >
               {t(vendor ? 'seeApplication' : 'startSelling')}
             </Button>
           )}
+        </div>
+        {/* Decorative, so screen readers skip the pictures. */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'repeat(4, 1fr)', md: '1fr 1fr' },
+            gap: { xs: 1, md: 2 },
+            '& img': {
+              display: 'block',
+              width: '100%',
+              height: 'auto',
+              aspectRatio: { xs: '1', md: '4 / 3' },
+              boxSizing: 'border-box',
+              objectFit: 'cover',
+              objectPosition: 'top',
+              border: 1,
+              borderColor: 'divider',
+              borderRadius: '16px',
+            },
+          }}
+        >
+          {[bagImage, mixerImage, phoneImage, kurtaImage].map((src) => (
+            <img key={src} src={src} alt="" width={377} height={377} />
+          ))}
         </Box>
       </Box>
 
       <Typography variant="h2" sx={sectionTitle}>
         {t('sellWhy')}
       </Typography>
-      <Box sx={threeColumns}>
+      <Box sx={columns}>
         {BENEFITS.map(({ Icon, title, text }) => (
-          <Box key={title} sx={cardStyles}>
-            <Icon color="primary" fontSize="large" />
-            <Typography component="h3" sx={{ mt: 1.5, fontSize: '1.15rem', fontWeight: 600 }}>
+          <div key={title}>
+            <Icon color="primary" />
+            <Typography component="h3" sx={{ mt: 1, fontWeight: 600 }}>
               {t(title)}
             </Typography>
             <Typography sx={{ mt: 0.5, color: 'text.secondary' }}>{t(text)}</Typography>
-          </Box>
+          </div>
         ))}
       </Box>
 
       <Typography variant="h2" sx={sectionTitle}>
         {t('sellHow')}
       </Typography>
-      <Box component="ol" sx={{ ...threeColumns, m: 0, p: 0, listStyle: 'none' }}>
+      <Box component="ol" sx={{ ...columns, m: 0, p: 0, listStyle: 'none' }}>
         {HOW_IT_WORKS.map(({ title, text }, index) => (
-          <Box component="li" key={title} sx={{ display: 'flex', gap: 2, py: 1 }}>
-            <Box
-              aria-hidden
-              sx={{
-                flexShrink: 0,
-                display: 'grid',
-                placeItems: 'center',
-                width: 44,
-                height: 44,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                fontWeight: 700,
-              }}
-            >
-              {index + 1}
-            </Box>
-            <Box>
-              <Typography component="h3" sx={{ fontSize: '1.15rem', fontWeight: 600 }}>
-                {t(title)}
-              </Typography>
-              <Typography sx={{ mt: 0.5, color: 'text.secondary' }}>{t(text)}</Typography>
-            </Box>
+          <Box component="li" key={title} sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
+            <Typography component="h3" sx={{ fontWeight: 600 }}>
+              <Box component="span" sx={{ mr: 1, color: 'primary.main' }}>
+                {index + 1}
+              </Box>
+              {t(title)}
+            </Typography>
+            <Typography sx={{ mt: 0.5, color: 'text.secondary' }}>{t(text)}</Typography>
           </Box>
         ))}
       </Box>
@@ -169,21 +148,23 @@ export const SellPage = () => {
       <Box
         component="ul"
         sx={{
-          ...cardStyles,
-          display: 'grid',
-          gridTemplateColumns: { sm: '1fr 1fr' },
-          gap: 2.5,
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          flexWrap: 'wrap',
+          columnGap: 5,
+          rowGap: 2,
           m: 0,
+          p: 0,
           listStyle: 'none',
         }}
       >
         {NEEDED.map(({ Icon, label }) => (
-          <Box component="li" key={label} sx={{ display: 'flex', gap: 1.5 }}>
+          <Box component="li" key={label} sx={{ display: 'flex', gap: 1.25 }}>
             <Icon color="primary" />
             {t(label)}
           </Box>
         ))}
       </Box>
-    </Box>
+    </>
   )
 }

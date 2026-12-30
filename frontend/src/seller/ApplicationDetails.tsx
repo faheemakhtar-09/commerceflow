@@ -66,7 +66,7 @@ export const ApplicationDetails = ({
         sx={{
           display: 'grid',
           gridTemplateColumns: { sm: '1fr 1fr' },
-          gap: 1.5,
+          gap: 2,
           m: 0,
           '& dt': { color: 'text.secondary', fontSize: '0.875rem' },
           '& dd': { m: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-line' },
