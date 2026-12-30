@@ -2,7 +2,6 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import Snackbar from '@mui/material/Snackbar'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { User } from '../api/auth'
@@ -53,12 +52,6 @@ export const AccountMenu = ({ user }: { user: User }) => {
           {t('logout')}
         </MenuItem>
       </Menu>
-      <Snackbar
-        open={logout.isError}
-        autoHideDuration={6000}
-        onClose={() => logout.reset()}
-        message={t('logoutFailed')}
-      />
     </>
   )
 }

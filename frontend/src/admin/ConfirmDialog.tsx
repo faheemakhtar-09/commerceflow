@@ -8,12 +8,13 @@ import { useMutation } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useLanguage } from '../i18n/language-context'
 import type { MessageKey } from '../i18n/messages'
-import { ErrorAlert } from './ErrorAlert'
 
 interface ConfirmDialogProps {
   title: MessageKey
   text: MessageKey
   confirmLabel: MessageKey
+  /** Shown in a toast afterwards. */
+  success: MessageKey
   /** What the action applies to. */
   itemName: string
   onConfirm: () => Promise<unknown>
@@ -25,20 +26,24 @@ export const ConfirmDialog = ({
   title,
   text,
   confirmLabel,
+  success,
   itemName,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) => {
   const { t } = useLanguage()
   const titleId = useId()
-  const confirm = useMutation({ mutationFn: onConfirm, onSuccess: onClose })
+  const confirm = useMutation({
+    mutationFn: onConfirm,
+    meta: { success },
+    onSuccess: onClose,
+  })
   const close = confirm.isPending ? undefined : onClose
 
   return (
     <Dialog open onClose={close} fullWidth maxWidth="xs" aria-labelledby={titleId}>
       <DialogTitle id={titleId}>{t(title)}</DialogTitle>
       <DialogContent>
-        <ErrorAlert error={confirm.error} />
         <Typography sx={{ mb: 1, fontWeight: 600, overflowWrap: 'anywhere' }}>
           {itemName}
         </Typography>

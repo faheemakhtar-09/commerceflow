@@ -1,7 +1,6 @@
 import {
   createTheme,
   darken,
-  getContrastRatio,
   lighten,
 } from '@mui/material/styles'
 import type { SiteTheme } from '../api/themes'
@@ -11,9 +10,6 @@ declare module '@mui/material/styles' {
   interface TypeBackground {
     /** Background of page sections and other quiet areas. */
     section: string
-    /** Background of the picture side of the login pages. */
-    panel: string
-    panelText: string
   }
 }
 
@@ -53,7 +49,6 @@ const getShades = (site: SiteTheme): typeof DEFAULT_SHADES => {
     mutedText: mix(75),
     border: mix(18),
     section: mix(6),
-    panel: lighten(site.primaryColor, 0.15),
   }
 }
 
@@ -76,10 +71,6 @@ export const createSiteTheme = (site: SiteTheme) => {
         default: site.backgroundColor,
         paper: site.backgroundColor,
         section: shades.section,
-        panel: shades.panel,
-        // Dark text where it is readable, as in the design.
-        panelText:
-          getContrastRatio('#222326', shades.panel) >= 4.5 ? '#222326' : '#ffffff',
       },
       text: { primary: site.textColor, secondary: shades.mutedText },
       divider: shades.border,

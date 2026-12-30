@@ -1,12 +1,11 @@
-import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useLanguage } from '../i18n/language-context'
 import { AuthForm } from './AuthForm'
-import { FormField } from '../components/FormField'
+import { CodeField } from './CodeField'
 import { codeSchema } from './schemas'
 import { zodForm } from '../components/zod-form'
 
@@ -31,16 +30,17 @@ export const CodeForm = ({
 }: CodeFormProps) => {
   const { t } = useLanguage()
   const [secondsLeft, setSecondsLeft] = useState(waitSeconds)
-  const { register, handleSubmit, formState, reset, setFocus } = useForm({
+  const { register, handleSubmit, formState, reset, setFocus, control } = useForm({
     resolver: zodForm(codeSchema),
     defaultValues: { otp: '' },
   })
+  const code = useWatch({ control, name: 'otp' })
   const verify = useMutation({ mutationFn: onVerify })
   const resend = useMutation({
     mutationFn: onResend,
+    meta: { success: 'codeSent' },
     onSuccess: (seconds) => {
       setSecondsLeft(seconds)
-      verify.reset()
       reset()
       setFocus('otp')
     },
@@ -68,13 +68,10 @@ export const CodeForm = ({
       }
       submitLabel="verify"
       loading={verify.isPending}
-      error={verify.error ?? resend.error}
-      onSubmit={handleSubmit(({ otp }) => {
-        resend.reset()
-        verify.mutate(otp)
-      })}
+      onSubmit={handleSubmit(({ otp }) => verify.mutate(otp))}
       footer={
         <Button
+          fullWidth
           disabled={secondsLeft > 0}
           loading={resend.isPending}
           onClick={() => resend.mutate()}
@@ -86,20 +83,12 @@ export const CodeForm = ({
         </Button>
       }
     >
-      <FormField
+      <CodeField
         {...register('otp')}
-        label="code"
+        code={code}
         error={formState.errors.otp}
         autoFocus
-        autoComplete="one-time-code"
-        inputProps={{ inputMode: 'numeric', maxLength: 6 }}
-        sx={{ '& input': { fontSize: '1.35rem', letterSpacing: '0.35em' } }}
       />
-      {resend.isSuccess && (
-        <Alert severity="success" sx={{ mb: 2 }}>
-          {t('codeSent')}
-        </Alert>
-      )}
     </AuthForm>
   )
 }

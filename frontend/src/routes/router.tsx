@@ -3,6 +3,7 @@ import { RequireLogin } from '../auth/RequireLogin'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { StoreLayout } from '../layouts/StoreLayout'
 import { EmailLoginPage } from '../pages/auth/EmailLoginPage'
+import { EmailRegisterPage } from '../pages/auth/EmailRegisterPage'
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { LoginPage } from '../pages/auth/LoginPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       { path: '/login/email', element: <EmailLoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/register/email', element: <EmailRegisterPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },

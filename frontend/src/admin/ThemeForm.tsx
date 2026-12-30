@@ -75,6 +75,7 @@ export const ThemeForm = ({ theme, onClose }: ThemeFormProps) => {
 
   const save = useMutation({
     mutationFn: (input: ThemeInput) => saveTheme(input, theme?.id),
+    meta: { success: 'saved' },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['themes'] })
       onClose()
@@ -94,7 +95,6 @@ export const ThemeForm = ({ theme, onClose }: ThemeFormProps) => {
       title={theme ? 'editTheme' : 'addTheme'}
       maxWidth="md"
       loading={save.isPending}
-      error={save.error}
       onSubmit={handleSubmit(({ logoUrl, ...input }) =>
         save.mutate({ ...input, logoUrl: logoUrl || null }),
       )}

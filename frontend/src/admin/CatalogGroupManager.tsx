@@ -69,6 +69,7 @@ export const CatalogGroupManager = <K extends CatalogGroupKind>({
           title="deleteTitle"
           text="deleteText"
           confirmLabel="delete"
+          success="deleted"
           itemName={dialog.item.name}
           onConfirm={async () => {
             await deleteCatalogGroup(kind, dialog.item.id)

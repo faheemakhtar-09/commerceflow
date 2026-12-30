@@ -1,13 +1,12 @@
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useLocation } from 'react-router'
 import { login, sendEmailCode, type Credentials } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import { AuthForm } from '../../auth/AuthForm'
 import { AuthLink } from '../../auth/AuthLink'
+import { MethodTabs } from '../../auth/MethodTabs'
 import { FormField } from '../../components/FormField'
 import { loginSchema } from '../../auth/schemas'
 import { zodForm } from '../../components/zod-form'
@@ -17,7 +16,6 @@ import { useLanguage } from '../../i18n/language-context'
 
 export const EmailLoginPage = () => {
   const { t } = useLanguage()
-  const passwordSaved = useLocation().state?.passwordSaved === true
   const { startSession } = useAuthActions()
   const [codeStep, setCodeStep] = useState<{ waitSeconds: number } | null>(null)
   const { register, handleSubmit, formState } = useForm({
@@ -56,25 +54,17 @@ export const EmailLoginPage = () => {
 
   return (
     <AuthForm
-      title="emailLoginTitle"
+      title="loginTitle"
+      tabs={<MethodTabs page="/login" />}
       submitLabel="login"
       loading={submit.isPending}
-      error={submit.error}
       onSubmit={handleSubmit((credentials) => submit.mutate(credentials))}
       footer={
-        <Box sx={{ display: 'grid', gap: 1.5 }}>
-          <div>
-            {t('newHere')} <AuthLink to="/register" label="createAccount" />
-          </div>
-          <AuthLink to="/login" label="useMobile" />
+        <Box sx={{ textAlign: 'center' }}>
+          {t('newHere')} <AuthLink to="/register/email" label="createAccount" />
         </Box>
       }
     >
-      {passwordSaved && (
-        <Alert severity="success" sx={{ mb: 2.5 }}>
-          {t('passwordSaved')}
-        </Alert>
-      )}
       <FormField
         {...register('email')}
         label="email"

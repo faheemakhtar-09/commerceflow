@@ -78,6 +78,7 @@ export const MenuLinksPage = () => {
           title="deleteTitle"
           text="deleteText"
           confirmLabel="delete"
+          success="deleted"
           itemName={dialog.item.label}
           onConfirm={async () => {
             await deleteMenuItem(dialog.item.id)

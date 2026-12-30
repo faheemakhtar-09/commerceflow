@@ -37,7 +37,6 @@ export const CategoryForm = ({ item, onClose }: CategoryFormProps) => {
     <FormDialog
       title={item ? 'editCategory' : 'addCategory'}
       loading={save.isPending}
-      error={save.error}
       onSubmit={handleSubmit((values) =>
         save.mutate({
           ...values,

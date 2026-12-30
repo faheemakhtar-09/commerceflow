@@ -27,8 +27,10 @@ export const toApiError = (error: unknown): unknown => {
 
   const { data, status } = error.response ?? {}
   if (typeof data?.message === 'string') {
+    // "Validation failed" alone does not say what to change.
+    const issue = data.code === 'VALIDATION_ERROR' ? data.errors?.[0] : undefined
     return new ApiError(
-      data.message,
+      issue ? `${issue.field}: ${issue.message}` : data.message,
       data.code ?? 'UNKNOWN_ERROR',
       status,
       data.data,

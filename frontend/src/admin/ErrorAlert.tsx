@@ -1,16 +1,17 @@
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import { getErrorMessage } from '../api/error-messages'
+import { getErrorText } from '../api/error-messages'
 import { useLanguage } from '../i18n/language-context'
 
 interface ErrorAlertProps {
   /** Shows nothing when this is null. */
   error: unknown
-  onRetry?: () => void
+  onRetry: () => void
 }
 
+/** For data that could not be loaded. Failed actions show a toast instead. */
 export const ErrorAlert = ({ error, onRetry }: ErrorAlertProps) => {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   if (error === null) return null
 
   return (
@@ -18,14 +19,12 @@ export const ErrorAlert = ({ error, onRetry }: ErrorAlertProps) => {
       severity="error"
       sx={{ mb: 2 }}
       action={
-        onRetry && (
-          <Button color="inherit" size="small" onClick={onRetry}>
-            {t('tryAgain')}
-          </Button>
-        )
+        <Button color="inherit" size="small" onClick={onRetry}>
+          {t('tryAgain')}
+        </Button>
       }
     >
-      {t(getErrorMessage(error))}
+      {getErrorText(error, language)}
     </Alert>
   )
 }

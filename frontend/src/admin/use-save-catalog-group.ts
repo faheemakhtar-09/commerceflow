@@ -16,6 +16,7 @@ export const useSaveCatalogGroup = <K extends CatalogGroupKind>(
   return useMutation({
     mutationFn: (input: CatalogGroupInputs[K]) =>
       saveCatalogGroup(kind, input, id),
+    meta: { success: 'saved' },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: [kind] })
       onClose()

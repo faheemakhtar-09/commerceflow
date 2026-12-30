@@ -21,5 +21,4 @@ export const DEFAULT_SHADES = {
   mutedText: '#5b5f66',
   border: '#dcdee2',
   section: '#f2f3f5',
-  panel: '#ff624c',
 }

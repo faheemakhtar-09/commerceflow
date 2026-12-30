@@ -55,6 +55,7 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: logout,
+    meta: { success: 'loggedOut' },
     // Only on success: otherwise the cookie would still be valid.
     onSuccess: async () => {
       forgetSession()

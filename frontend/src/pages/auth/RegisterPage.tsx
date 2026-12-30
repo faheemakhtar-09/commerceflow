@@ -1,40 +1,36 @@
+import Box from '@mui/material/Box'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import {
-  register as registerUser,
-  sendEmailCode,
-  type Credentials,
-} from '../../api/auth'
+import { sendPhoneCode } from '../../api/auth'
 import { AuthForm } from '../../auth/AuthForm'
 import { AuthLink } from '../../auth/AuthLink'
+import { MethodTabs } from '../../auth/MethodTabs'
+import { PhoneCodeForm } from '../../auth/PhoneCodeForm'
+import { PhoneField } from '../../auth/PhoneField'
+import { phoneRegisterSchema } from '../../auth/schemas'
 import { FormField } from '../../components/FormField'
-import { registerSchema } from '../../auth/schemas'
 import { zodForm } from '../../components/zod-form'
-import { VerifyEmailForm } from '../../auth/VerifyEmailForm'
 import { useLanguage } from '../../i18n/language-context'
 
+/** Creates a customer account with a mobile number. */
 export const RegisterPage = () => {
   const { t } = useLanguage()
   const [codeStep, setCodeStep] = useState<{ waitSeconds: number } | null>(null)
-  const { register, handleSubmit, formState } = useForm({
-    resolver: zodForm(registerSchema),
-    defaultValues: { name: '', email: '', password: '' },
+  const { register, handleSubmit, formState, getValues } = useForm({
+    resolver: zodForm(phoneRegisterSchema),
+    defaultValues: { name: '', phone: '' },
   })
-
-  const submit = useMutation({
-    mutationFn: async (values: Credentials & { name: string }) => {
-      await registerUser(values)
-      return sendEmailCode(values.email, 'EMAIL_VERIFICATION')
-    },
+  const send = useMutation({
+    mutationFn: sendPhoneCode,
     onSuccess: (waitSeconds) => setCodeStep({ waitSeconds }),
   })
 
   if (codeStep) {
-    const { email, password } = submit.variables!
     return (
-      <VerifyEmailForm
-        credentials={{ email, password }}
+      <PhoneCodeForm
+        phone={send.variables!}
+        name={getValues('name').trim()}
         waitSeconds={codeStep.waitSeconds}
         onChange={() => setCodeStep(null)}
       />
@@ -44,14 +40,15 @@ export const RegisterPage = () => {
   return (
     <AuthForm
       title="createAccount"
-      submitLabel="createAccount"
-      loading={submit.isPending}
-      error={submit.error}
-      onSubmit={handleSubmit((values) => submit.mutate(values))}
+      text={t('loginText')}
+      tabs={<MethodTabs page="/register" />}
+      submitLabel="sendCode"
+      loading={send.isPending}
+      onSubmit={handleSubmit(({ phone }) => send.mutate(`+91${phone}`))}
       footer={
-        <>
-          {t('haveAccount')} <AuthLink to="/login/email" label="login" />
-        </>
+        <Box sx={{ textAlign: 'center' }}>
+          {t('haveAccount')} <AuthLink to="/login" label="login" />
+        </Box>
       }
     >
       <FormField
@@ -60,21 +57,7 @@ export const RegisterPage = () => {
         error={formState.errors.name}
         autoComplete="name"
       />
-      <FormField
-        {...register('email')}
-        label="email"
-        error={formState.errors.email}
-        type="email"
-        autoComplete="email"
-      />
-      <FormField
-        {...register('password')}
-        label="password"
-        hint="passwordHint"
-        error={formState.errors.password}
-        type="password"
-        autoComplete="new-password"
-      />
+      <PhoneField {...register('phone')} error={formState.errors.phone} />
     </AuthForm>
   )
 }

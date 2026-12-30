@@ -40,11 +40,8 @@ export const sendPhoneCode = (phone: string) =>
 export const sendEmailCode = (email: string, purpose: EmailCodePurpose) =>
   sendCode('/otp/generate', { email, purpose })
 
-export const verifyPhone = (body: {
-  phone: string
-  otp: string
-  whatsappUpdates: boolean
-}) => post<Session>('/auth/phone/verify', body)
+export const verifyPhone = (body: { phone: string; otp: string }) =>
+  post<Session>('/auth/phone/verify', body)
 
 export const verifyEmail = (email: string, otp: string) =>
   post<void>('/otp/verify', { email, otp, purpose: 'EMAIL_VERIFICATION' })

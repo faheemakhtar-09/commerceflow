@@ -31,8 +31,8 @@ export const phoneSchema = z.object({
     .string()
     .transform(toTenDigits)
     .pipe(z.string().regex(/^[6-9]\d{9}$/, error('phoneError'))),
-  whatsappUpdates: z.boolean(),
 })
+export const phoneRegisterSchema = phoneSchema.extend({ name })
 export const codeSchema = z.object({
   otp: z.string().trim().regex(/^\d{6}$/, error('codeError')),
 })

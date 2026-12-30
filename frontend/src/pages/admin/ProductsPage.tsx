@@ -14,7 +14,6 @@ import { useState, type SubmitEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { ConfirmDialog } from '../../admin/ConfirmDialog'
 import { DataTable } from '../../admin/DataTable'
-import { ErrorAlert } from '../../admin/ErrorAlert'
 import { PageHeader } from '../../admin/PageHeader'
 import { Pages } from '../../admin/Pages'
 import { RowActions } from '../../admin/RowActions'
@@ -70,6 +69,7 @@ export const ProductsPage = () => {
   const changeStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ProductStatus }) =>
       setProductStatus(id, status),
+    meta: { success: 'statusUpdated' },
     onSettled: refresh,
   })
 
@@ -138,7 +138,6 @@ export const ProductsPage = () => {
         </Select>
       </Box>
 
-      <ErrorAlert error={changeStatus.error} />
       <DataTable
         rows={products.data?.products}
         error={products.error}
@@ -205,6 +204,7 @@ export const ProductsPage = () => {
           title="deleteTitle"
           text="deleteText"
           confirmLabel="delete"
+          success="deleted"
           itemName={toDelete.name}
           onConfirm={async () => {
             await deleteProduct(toDelete.id)

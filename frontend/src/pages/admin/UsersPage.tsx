@@ -9,7 +9,6 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ConfirmDialog } from '../../admin/ConfirmDialog'
 import { DataTable } from '../../admin/DataTable'
-import { ErrorAlert } from '../../admin/ErrorAlert'
 import { PageHeader } from '../../admin/PageHeader'
 import { Pages } from '../../admin/Pages'
 import { StatusSelect } from '../../admin/StatusSelect'
@@ -49,13 +48,13 @@ export const UsersPage = () => {
   const refresh = () => queryClient.invalidateQueries({ queryKey: USERS_KEY })
   const activate = useMutation({
     mutationFn: (id: string) => setUserStatus(id, 'ACTIVE'),
+    meta: { success: 'statusUpdated' },
     onSettled: refresh,
   })
 
   return (
     <>
       <PageHeader title="users" />
-      <ErrorAlert error={activate.error} />
       <DataTable
         rows={users.data?.users}
         error={users.error}
@@ -111,6 +110,7 @@ export const UsersPage = () => {
           title="blockTitle"
           text="blockText"
           confirmLabel="block"
+          success="statusUpdated"
           itemName={displayName(toBlock.user)}
           onConfirm={async () => {
             await setUserStatus(toBlock.user.id, toBlock.status)

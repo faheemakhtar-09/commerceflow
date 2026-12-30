@@ -110,6 +110,7 @@ export const ThemesPage = () => {
           title="activateTitle"
           text="activateText"
           confirmLabel="activate"
+          success="themeActivated"
           itemName={dialog.theme.name}
           onConfirm={async () => {
             await activateTheme(dialog.theme.id)
@@ -123,6 +124,7 @@ export const ThemesPage = () => {
           title="deleteTitle"
           text="deleteText"
           confirmLabel="delete"
+          success="deleted"
           itemName={dialog.theme.name}
           onConfirm={async () => {
             await deleteTheme(dialog.theme.id)

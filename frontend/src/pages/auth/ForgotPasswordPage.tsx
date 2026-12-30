@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -30,8 +31,8 @@ const NewPasswordForm = ({ resetToken }: { resetToken: string }) => {
   })
   const save = useMutation({
     mutationFn: (password: string) => resetPassword(resetToken, password),
-    onSuccess: () =>
-      navigate('/login/email', { state: { from, passwordSaved: true } }),
+    meta: { success: 'passwordSaved' },
+    onSuccess: () => navigate('/login/email', { state: { from } }),
   })
 
   return (
@@ -39,7 +40,6 @@ const NewPasswordForm = ({ resetToken }: { resetToken: string }) => {
       title="newPasswordTitle"
       submitLabel="savePassword"
       loading={save.isPending}
-      error={save.error}
       onSubmit={handleSubmit(({ password }) => save.mutate(password))}
     >
       <FormField
@@ -94,9 +94,12 @@ export const ForgotPasswordPage = () => {
       text={t('forgotText')}
       submitLabel="sendCode"
       loading={send.isPending}
-      error={send.error}
       onSubmit={handleSubmit(({ email }) => send.mutate(email))}
-      footer={<AuthLink to="/login/email" label="emailLoginTitle" />}
+      footer={
+        <Box sx={{ textAlign: 'center' }}>
+          <AuthLink to="/login/email" label="emailLoginTitle" />
+        </Box>
+      }
     >
       <FormField
         {...register('email')}

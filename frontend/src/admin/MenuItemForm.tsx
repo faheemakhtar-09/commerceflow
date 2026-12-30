@@ -35,6 +35,7 @@ export const MenuItemForm = ({ item, onClose }: MenuItemFormProps) => {
   const { errors } = formState
   const save = useMutation({
     mutationFn: (input: Omit<MenuItem, 'id'>) => saveMenuItem(input, item?.id),
+    meta: { success: 'saved' },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['menus'] })
       onClose()
@@ -45,7 +46,6 @@ export const MenuItemForm = ({ item, onClose }: MenuItemFormProps) => {
     <FormDialog
       title={item ? 'editLink' : 'addLink'}
       loading={save.isPending}
-      error={save.error}
       onSubmit={handleSubmit((values) =>
         save.mutate({ ...values, labelHi: values.labelHi || null }),
       )}

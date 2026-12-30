@@ -24,7 +24,6 @@ export const NameForm = ({ onSkip }: { onSkip: () => void }) => {
       title="nameTitle"
       submitLabel="save"
       loading={save.isPending}
-      error={save.error}
       onSubmit={handleSubmit(({ name }) => save.mutate(name))}
       footer={
         <Button fullWidth onClick={onSkip} sx={{ color: 'text.primary' }}>

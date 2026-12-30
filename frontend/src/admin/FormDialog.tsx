@@ -6,12 +6,10 @@ import DialogTitle from '@mui/material/DialogTitle'
 import { useId, type ReactNode, type SubmitEventHandler } from 'react'
 import { useLanguage } from '../i18n/language-context'
 import type { MessageKey } from '../i18n/messages'
-import { ErrorAlert } from './ErrorAlert'
 
 interface FormDialogProps {
   title: MessageKey
   loading: boolean
-  error: unknown
   onSubmit: SubmitEventHandler<HTMLFormElement>
   onClose: () => void
   maxWidth?: 'sm' | 'md'
@@ -22,7 +20,6 @@ interface FormDialogProps {
 export const FormDialog = ({
   title,
   loading,
-  error,
   onSubmit,
   onClose,
   maxWidth = 'sm',
@@ -47,7 +44,6 @@ export const FormDialog = ({
         <form id={`${id}-form`} noValidate onSubmit={onSubmit}>
           {children}
         </form>
-        <ErrorAlert error={error} />
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
         <Button

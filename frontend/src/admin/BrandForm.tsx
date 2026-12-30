@@ -26,7 +26,6 @@ export const BrandForm = ({ item, onClose }: BrandFormProps) => {
     <FormDialog
       title={item ? 'editBrand' : 'addBrand'}
       loading={save.isPending}
-      error={save.error}
       onSubmit={handleSubmit(({ name, description }) =>
         save.mutate({ name, description: description || null }),
       )}

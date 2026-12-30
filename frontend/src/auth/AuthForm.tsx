@@ -1,19 +1,18 @@
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import { alpha } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import type { ReactNode, SubmitEventHandler } from 'react'
 import { useLanguage } from '../i18n/language-context'
 import type { MessageKey } from '../i18n/messages'
-import { getErrorMessage } from '../api/error-messages'
 
 interface AuthFormProps {
   title: MessageKey
   text?: ReactNode
+  /** Shown above the fields, such as the choice of mobile or email. */
+  tabs?: ReactNode
   submitLabel: MessageKey
   loading: boolean
-  /** The error of the last request, if it failed. */
-  error: unknown
   onSubmit: SubmitEventHandler<HTMLFormElement>
   /** The fields. */
   children: ReactNode
@@ -24,9 +23,9 @@ interface AuthFormProps {
 export const AuthForm = ({
   title,
   text,
+  tabs,
   submitLabel,
   loading,
-  error,
   onSubmit,
   children,
   footer,
@@ -35,7 +34,7 @@ export const AuthForm = ({
 
   return (
     <>
-      <Typography variant="h1" sx={{ fontSize: '2.1rem', fontWeight: 600 }}>
+      <Typography variant="h1" sx={{ fontSize: { xs: '1.75rem', md: '2rem' }, letterSpacing: '-0.02em' }}>
         {t(title)}
       </Typography>
       {text && (
@@ -43,20 +42,21 @@ export const AuthForm = ({
           {text}
         </Typography>
       )}
-      <Box component="form" noValidate onSubmit={onSubmit} sx={{ mt: 4 }}>
+      <Box component="form" noValidate onSubmit={onSubmit} sx={{ mt: 3.5 }}>
+        {tabs}
         {children}
-        {error !== null && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {t(getErrorMessage(error))}
-          </Alert>
-        )}
         <Button
           type="submit"
           variant="contained"
           size="large"
           fullWidth
           loading={loading}
-          sx={{ minHeight: 52, mt: 1 }}
+          sx={(theme) => ({
+            minHeight: 54,
+            mt: 1,
+            fontSize: '1rem',
+            boxShadow: `0 10px 24px ${alpha(theme.palette.primary.main, 0.32)}`,
+          })}
         >
           {t(submitLabel)}
         </Button>
