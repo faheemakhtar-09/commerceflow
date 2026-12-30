@@ -32,6 +32,14 @@ const sortOrder = z
   .min(0, error('sortOrderError'))
   .max(9999, error('sortOrderError'))
 
+export const rejectSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(5, error('rejectReasonError'))
+    .max(500, error('rejectReasonError')),
+})
+
 export const brandSchema = z.object({ name, description })
 
 export const categorySchema = z.object({

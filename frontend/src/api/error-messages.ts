@@ -29,6 +29,7 @@ const MESSAGE_BY_CODE: Partial<Record<string, MessageKey>> = {
   THEME_NOT_FOUND: 'alreadyDeleted',
   MENU_ITEM_NOT_FOUND: 'alreadyDeleted',
   PRODUCT_NOT_FOUND: 'alreadyDeleted',
+  VENDOR_NOT_FOUND: 'sellerNotFound',
   CANNOT_CHANGE_OWN_STATUS: 'ownStatus',
   NETWORK_ERROR: 'networkError',
   SERVICE_UNAVAILABLE: 'networkError',

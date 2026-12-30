@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import { useMenuCategories } from '../catalog/use-categories'
 import { CategoryTile } from '../components/CategoryTile'
 import { useLanguage } from '../i18n/language-context'
+import { SellBanner } from '../seller/SellBanner'
 
 export const HomePage = () => {
   const { t } = useLanguage()
@@ -60,6 +61,8 @@ export const HomePage = () => {
           </Box>
         </Container>
       )}
+
+      <SellBanner />
     </>
   )
 }

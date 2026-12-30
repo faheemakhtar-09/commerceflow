@@ -59,8 +59,9 @@ export const useLogout = () => {
     // Only on success: otherwise the cookie would still be valid.
     onSuccess: async () => {
       forgetSession()
-      // The next person on this device must not see the admin's data.
+      // The next person on this device must not see this user's data.
       queryClient.removeQueries({ queryKey: ['admin'] })
+      queryClient.removeQueries({ queryKey: ['vendor'] })
       await setUser(null)
     },
   })

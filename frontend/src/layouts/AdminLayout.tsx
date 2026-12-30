@@ -5,6 +5,7 @@ import PaletteIcon from '@mui/icons-material/PaletteOutlined'
 import PeopleIcon from '@mui/icons-material/PeopleOutlined'
 import ProductIcon from '@mui/icons-material/Inventory2Outlined'
 import BrandIcon from '@mui/icons-material/SellOutlined'
+import SellerIcon from '@mui/icons-material/StorefrontOutlined'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
@@ -24,6 +25,7 @@ const MENU = [
   { label: 'categories', path: '/admin/categories', Icon: CategoryIcon },
   { label: 'brands', path: '/admin/brands', Icon: BrandIcon },
   { label: 'menuLinks', path: '/admin/links', Icon: LinkIcon },
+  { label: 'sellers', path: '/admin/sellers', Icon: SellerIcon },
   { label: 'users', path: '/admin/users', Icon: PeopleIcon },
   { label: 'themes', path: '/admin/themes', Icon: PaletteIcon },
 ] as const

@@ -1,7 +1,9 @@
 import { adminMessages } from './admin-messages'
+import { sellerMessages } from './seller-messages'
 
 const en = {
   ...adminMessages.en,
+  ...sellerMessages.en,
   switchLanguage: 'हिन्दी',
   deliverTo: 'Deliver to',
   addPin: 'Add PIN code',
@@ -97,6 +99,7 @@ export type MessageKey = keyof typeof en
 
 const hi: Record<MessageKey, string> = {
   ...adminMessages.hi,
+  ...sellerMessages.hi,
   switchLanguage: 'English',
   deliverTo: 'डिलीवरी का पता',
   addPin: 'पिन कोड डालें',

@@ -7,11 +7,15 @@ import { Link } from 'react-router'
 import type { User } from '../api/auth'
 import { useLogout } from '../auth/use-auth'
 import { useLanguage } from '../i18n/language-context'
+import { SELLER_LINKS } from '../seller/links'
+import { useVendor } from '../seller/use-vendor'
 import { headerActionStyles } from './header-styles'
 
 export const AccountMenu = ({ user }: { user: User }) => {
   const { t } = useLanguage()
   const logout = useLogout()
+  const { vendor, isAdmin, isPending } = useVendor()
+  const sellerLink = SELLER_LINKS[vendor?.status ?? 'NONE']
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const close = () => setAnchor(null)
 
@@ -43,6 +47,11 @@ export const AccountMenu = ({ user }: { user: User }) => {
         <MenuItem component={Link} to="/account" onClick={close}>
           {t('account')}
         </MenuItem>
+        {!isAdmin && !isPending && (
+          <MenuItem component={Link} to={sellerLink.to} onClick={close}>
+            {t(sellerLink.label)}
+          </MenuItem>
+        )}
         <MenuItem
           onClick={() => {
             close()

@@ -9,6 +9,7 @@ import type { MessageKey } from '../i18n/messages'
 
 interface FormDialogProps {
   title: MessageKey
+  submitLabel?: MessageKey
   loading: boolean
   onSubmit: SubmitEventHandler<HTMLFormElement>
   onClose: () => void
@@ -19,6 +20,7 @@ interface FormDialogProps {
 /** Render it only while it is needed: it is always open. */
 export const FormDialog = ({
   title,
+  submitLabel = 'save',
   loading,
   onSubmit,
   onClose,
@@ -59,7 +61,7 @@ export const FormDialog = ({
           variant="contained"
           loading={loading}
         >
-          {t('save')}
+          {t(submitLabel)}
         </Button>
       </DialogActions>
     </Dialog>
