@@ -22,7 +22,6 @@ import { StatusSelect } from '../../admin/StatusSelect'
 import { useFormat } from '../../admin/use-format'
 import {
   deleteProduct,
-  getCatalogGroups,
   getProducts,
   PRODUCT_STATUSES,
   setProductStatus,
@@ -30,6 +29,7 @@ import {
   type ProductFilters,
   type ProductStatus,
 } from '../../api/catalog'
+import { catalogGroupsQuery } from '../../catalog/use-categories'
 import { useLanguage } from '../../i18n/language-context'
 
 const PRODUCTS_KEY = ['admin', 'products']
@@ -65,10 +65,7 @@ export const ProductsPage = () => {
     queryFn: () => getProducts(filters),
     placeholderData: keepPreviousData,
   })
-  const categories = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => getCatalogGroups('categories'),
-  })
+  const categories = useQuery(catalogGroupsQuery('categories'))
   const refresh = () => queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY })
   const changeStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ProductStatus }) =>

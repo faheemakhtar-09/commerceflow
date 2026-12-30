@@ -1,11 +1,13 @@
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import { NavLink } from 'react-router'
-import { CATEGORIES, SALE } from '../config/menu'
+import { useMenuCategories } from '../catalog/use-categories'
+import { SALE } from '../config/menu'
 import { useLanguage } from '../i18n/language-context'
 
 export const CategoryMenu = () => {
   const { t } = useLanguage()
+  const { categories } = useMenuCategories()
 
   return (
     <Box
@@ -36,15 +38,14 @@ export const CategoryMenu = () => {
           },
         }}
       >
-        {[...CATEGORIES, SALE].map(({ label, path }) => (
-          <NavLink
-            key={path}
-            to={path}
-            style={path === SALE.path ? { fontWeight: 700 } : undefined}
-          >
-            {t(label)}
+        {categories.map(({ id, label, path }) => (
+          <NavLink key={id} to={path}>
+            {label}
           </NavLink>
         ))}
+        <NavLink to={SALE.path} style={{ fontWeight: 700 }}>
+          {t(SALE.label)}
+        </NavLink>
       </Container>
     </Box>
   )

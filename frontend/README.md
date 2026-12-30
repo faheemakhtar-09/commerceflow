@@ -7,8 +7,9 @@ React, TypeScript, Vite and MUI. Setup steps are in the [main README](../README.
 | `admin` | Parts shared by the admin pages |
 | `api` | Calls to the API Gateway |
 | `auth` | Login state and the parts of the login forms |
+| `catalog` | Loads the categories for the menus |
 | `components` | Parts used by pages and layouts |
-| `config` | Fixed lists, such as the category menu |
+| `config` | Fixed links that do not come from an API yet |
 | `i18n` | English and Hindi text |
 | `layouts` | Header and footer around the pages |
 | `pages` | One component per page |

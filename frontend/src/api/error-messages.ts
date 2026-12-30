@@ -13,6 +13,8 @@ const MESSAGE_BY_CODE: Record<string, MessageKey> = {
   INVALID_RESET_TOKEN: 'resetExpired',
   FORBIDDEN: 'noAccess',
   CATEGORY_ALREADY_EXISTS: 'nameTaken',
+  CATEGORY_SLUG_TAKEN: 'linkNameTaken',
+  CATEGORY_SLUG_REQUIRED: 'linkNameRequired',
   BRAND_ALREADY_EXISTS: 'nameTaken',
   THEME_ALREADY_EXISTS: 'nameTaken',
   CATEGORY_IN_USE: 'hasProducts',

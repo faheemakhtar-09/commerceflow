@@ -15,9 +15,34 @@ const color = z
   .trim()
   .regex(/^#[0-9a-f]{6}$/i, error('colorError'))
 
-export const catalogGroupSchema = z.object({
+const description = z.string().trim().max(500, error('descriptionError'))
+
+const optionalLink = z.union(
+  [
+    z.literal(''),
+    z.url({ protocol: /^https?$/, error: error('linkError') }).max(2048),
+  ],
+  error('linkError'),
+)
+
+export const brandSchema = z.object({ name, description })
+
+export const categorySchema = z.object({
   name,
-  description: z.string().trim().max(500, error('descriptionError')),
+  nameHi: z.string().trim().max(100, error('nameError')),
+  slug: z
+    .string()
+    .trim()
+    .max(120, error('linkNameError'))
+    .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, error('linkNameError')),
+  description,
+  imageUrl: optionalLink,
+  sortOrder: z
+    .number(error('sortOrderError'))
+    .int(error('sortOrderError'))
+    .min(0, error('sortOrderError'))
+    .max(9999, error('sortOrderError')),
+  showInMenu: z.boolean(),
 })
 
 export const themeSchema = z.object({
@@ -33,12 +58,7 @@ export const themeSchema = z.object({
     .int(error('radiusError'))
     .min(0, error('radiusError'))
     .max(50, error('radiusError')),
-  logoUrl: z.union([
-    z.literal(''),
-    z
-      .url({ protocol: /^https?$/, error: error('linkError') })
-      .max(2048, error('linkError')),
-  ], error('linkError')),
+  logoUrl: optionalLink,
 })
 
 export type ThemeFormValues = z.infer<typeof themeSchema>

@@ -1,28 +1,44 @@
 import { api } from './client'
 import type { Pagination } from './pagination'
 
-/** Categories and brands have the same fields and the same API. */
-export type CatalogGroupKind = 'categories' | 'brands'
-
-export interface CatalogGroup {
+export interface Brand {
   id: string
   name: string
   description: string | null
 }
 
-export type CatalogGroupInput = Omit<CatalogGroup, 'id'>
+export interface Category extends Brand {
+  /** The Hindi name. */
+  nameHi: string | null
+  /** Used in page addresses, such as /category/shoes. */
+  slug: string
+  imageUrl: string | null
+  sortOrder: number
+  showInMenu: boolean
+}
 
-export const getCatalogGroups = async (kind: CatalogGroupKind) => {
-  const res = await api.get<{
-    data: Record<CatalogGroupKind, CatalogGroup[]>
-  }>(`/${kind}`)
+/** Categories and brands work the same way, but have different fields. */
+export interface CatalogGroups {
+  categories: Category
+  brands: Brand
+}
+export type CatalogGroupKind = keyof CatalogGroups
+
+export interface CatalogGroupInputs {
+  /** Without a slug, the API makes one or keeps the current one. */
+  categories: Omit<Category, 'id' | 'slug'> & { slug?: string }
+  brands: Omit<Brand, 'id'>
+}
+
+export const getCatalogGroups = async <K extends CatalogGroupKind>(kind: K) => {
+  const res = await api.get<{ data: Record<K, CatalogGroups[K][]> }>(`/${kind}`)
   return res.data.data[kind]
 }
 
 /** Creates an item, or updates the one with this id. */
-export const saveCatalogGroup = async (
-  kind: CatalogGroupKind,
-  item: CatalogGroupInput,
+export const saveCatalogGroup = async <K extends CatalogGroupKind>(
+  kind: K,
+  item: CatalogGroupInputs[K],
   id?: string,
 ) => {
   await (id ? api.put(`/${kind}/${id}`, item) : api.post(`/${kind}`, item))

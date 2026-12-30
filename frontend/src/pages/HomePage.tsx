@@ -1,13 +1,17 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
+import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
-import { CATEGORIES, SALE } from '../config/menu'
+import { useMenuCategories } from '../catalog/use-categories'
+import { CategoryTile } from '../components/CategoryTile'
+import { SALE } from '../config/menu'
 import { useLanguage } from '../i18n/language-context'
 
 export const HomePage = () => {
   const { t } = useLanguage()
+  const { categories, isPending } = useMenuCategories()
 
   return (
     <>
@@ -27,41 +31,36 @@ export const HomePage = () => {
         </Container>
       </Box>
 
-      <Container maxWidth="xl" component="section" sx={{ py: { xs: 4, md: 6 } }}>
-        <Typography variant="h2" sx={{ mb: 2 }}>
-          {t('shopByCategory')}
-        </Typography>
-        <Box
-          sx={{
-            display: 'grid',
-            gap: 2,
-            gridTemplateColumns: {
-              xs: 'repeat(2, 1fr)',
-              sm: 'repeat(3, 1fr)',
-              lg: 'repeat(6, 1fr)',
-            },
-          }}
+      {(isPending || categories.length > 0) && (
+        <Container
+          maxWidth="xl"
+          component="section"
+          sx={{ py: { xs: 4, md: 6 } }}
         >
-          {CATEGORIES.map(({ label, path }) => (
-            <Button
-              key={path}
-              component={Link}
-              to={path}
-              variant="outlined"
-              sx={{
-                minHeight: 88,
-                borderColor: 'divider',
-                color: 'text.primary',
-                fontSize: '1.05rem',
-                textAlign: 'center',
-                '&:hover': { borderColor: 'primary.main' },
-              }}
-            >
-              {t(label)}
-            </Button>
-          ))}
-        </Box>
-      </Container>
+          <Typography variant="h2" sx={{ mb: 2 }}>
+            {t('shopByCategory')}
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 2,
+              gridTemplateColumns: {
+                xs: 'repeat(2, 1fr)',
+                sm: 'repeat(3, 1fr)',
+                lg: 'repeat(6, 1fr)',
+              },
+            }}
+          >
+            {isPending &&
+              [1, 2, 3, 4, 5, 6].map((tile) => (
+                <Skeleton key={tile} variant="rounded" height={88} />
+              ))}
+            {categories.map((category) => (
+              <CategoryTile key={category.id} {...category} />
+            ))}
+          </Box>
+        </Container>
+      )}
     </>
   )
 }

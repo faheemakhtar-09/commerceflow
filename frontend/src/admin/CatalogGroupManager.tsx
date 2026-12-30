@@ -1,36 +1,47 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import {
   deleteCatalogGroup,
-  getCatalogGroups,
-  type CatalogGroup,
   type CatalogGroupKind,
+  type CatalogGroups,
 } from '../api/catalog'
-import { CatalogGroupForm } from './CatalogGroupForm'
+import { catalogGroupsQuery } from '../catalog/use-categories'
+import type { MessageKey } from '../i18n/messages'
 import { ConfirmDialog } from './ConfirmDialog'
-import { DataTable } from './DataTable'
+import { DataTable, type Column } from './DataTable'
 import { PageHeader } from './PageHeader'
 import { RowActions } from './RowActions'
 
-type OpenDialog =
-  | { type: 'form'; item?: CatalogGroup }
-  | { type: 'delete'; item: CatalogGroup }
+interface CatalogGroupManagerProps<K extends CatalogGroupKind> {
+  kind: K
+  addLabel: MessageKey
+  columns: Column<CatalogGroups[K]>[]
+  Form: ComponentType<{
+    item: CatalogGroups[K] | undefined
+    onClose: () => void
+  }>
+}
 
-/** The page for categories, and the same page for brands. */
-export const CatalogGroupManager = ({ kind }: { kind: CatalogGroupKind }) => {
+/** The parts that the categories page and the brands page share. */
+export const CatalogGroupManager = <K extends CatalogGroupKind>({
+  kind,
+  addLabel,
+  columns,
+  Form,
+}: CatalogGroupManagerProps<K>) => {
+  type Item = CatalogGroups[K]
   const queryClient = useQueryClient()
-  const [dialog, setDialog] = useState<OpenDialog | null>(null)
-  const { data, error, refetch } = useQuery({
-    queryKey: [kind],
-    queryFn: () => getCatalogGroups(kind),
-  })
+  const [dialog, setDialog] = useState<
+    { type: 'form'; item?: Item } | { type: 'delete'; item: Item } | null
+  >(null)
+  const { data, error, refetch } = useQuery(catalogGroupsQuery(kind))
   const close = () => setDialog(null)
 
   return (
     <>
       <PageHeader
         title={kind}
-        addLabel={kind === 'categories' ? 'addCategory' : 'addBrand'}
+        addLabel={addLabel}
         onAdd={() => setDialog({ type: 'form' })}
       />
       <DataTable
@@ -38,8 +49,7 @@ export const CatalogGroupManager = ({ kind }: { kind: CatalogGroupKind }) => {
         error={error}
         onRetry={refetch}
         columns={[
-          { label: 'itemName', render: (item) => <strong>{item.name}</strong> },
-          { label: 'description', render: (item) => item.description },
+          ...columns,
           {
             label: 'actions',
             align: 'right',
@@ -53,9 +63,7 @@ export const CatalogGroupManager = ({ kind }: { kind: CatalogGroupKind }) => {
           },
         ]}
       />
-      {dialog?.type === 'form' && (
-        <CatalogGroupForm kind={kind} item={dialog.item} onClose={close} />
-      )}
+      {dialog?.type === 'form' && <Form item={dialog.item} onClose={close} />}
       {dialog?.type === 'delete' && (
         <ConfirmDialog
           title="deleteTitle"
