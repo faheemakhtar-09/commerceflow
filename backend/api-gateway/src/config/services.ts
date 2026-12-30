@@ -35,6 +35,7 @@ export const services: Service[] = [
 export const PUBLIC_PATHS = [
   "/auth/register",
   "/auth/login",
+  "/auth/phone",
   "/auth/logout",
   "/auth/refresh-token",
   "/otp",
@@ -54,6 +55,7 @@ export const PUBLIC_READ_PATHS = [
 export const SENSITIVE_PATHS = [
   "/auth/register",
   "/auth/login",
+  "/auth/phone",
   "/otp",
   "/password",
 ];

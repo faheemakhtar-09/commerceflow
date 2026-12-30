@@ -22,7 +22,7 @@ const themeFields = z.strictObject({
 });
 
 export const createThemeSchema = themeFields.extend({
-  fontFamily: themeFields.shape.fontFamily.default("Roboto, Arial, sans-serif"),
+  fontFamily: themeFields.shape.fontFamily.default("Poppins, Arial, sans-serif"),
   borderRadius: themeFields.shape.borderRadius.default(4),
   logoUrl: themeFields.shape.logoUrl.default(null),
 });

@@ -11,6 +11,7 @@
     "backend/packages/*"
   ],
   "scripts": {
+    "dev:backend": "npm run dev --workspace=@commerceflow/backend",
     "dev:gateway": "npm run dev --workspace=@commerceflow/api-gateway",
     "dev:frontend": "npm run dev --workspace=frontend",
     "build:frontend": "npm run build --workspace=frontend"

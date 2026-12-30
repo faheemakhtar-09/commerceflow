@@ -7,6 +7,10 @@ export const findByEmail = async (email: string) => {
   });
 };
 
+export const findByPhone = async (phone: string, transaction: Transaction) => {
+  return User.findOne({ where: { phone }, transaction });
+};
+
 export const findByEmailWithRole = async (email: string) => {
   return User.findOne({
     where: { email },
@@ -54,11 +58,22 @@ export const findPageWithRole = async (page: number, limit: number) => {
   });
 };
 
-export const createUser = async (data: {
+interface EmailUser {
   name: string;
   email: string;
   passwordHash: string;
   roleId: string;
-}) => {
-  return User.create(data);
+}
+
+interface PhoneUser {
+  phone: string;
+  whatsappUpdates: boolean;
+  roleId: string;
+}
+
+export const createUser = async (
+  data: EmailUser | PhoneUser,
+  transaction?: Transaction,
+) => {
+  return User.create({ ...data }, { transaction });
 };

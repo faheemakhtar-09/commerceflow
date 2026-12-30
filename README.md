@@ -27,7 +27,7 @@ The API Gateway is the single entry point to the backend. It passes each request
 
 ### Login and roles
 
-1. A user registers and verifies their email with a 6-digit code.
+1. A user logs in with a mobile number and a 6-digit code. A new number gets an account. Or they register with an email and password, and verify the email with a code.
 2. Login returns a 15-minute access token and stores a 7-day refresh token in a secure cookie.
 3. The frontend sends the access token with each request as `Authorization: Bearer <token>`.
 4. When the access token expires, the refresh token is used to get a new one.
@@ -134,7 +134,13 @@ npm run dev:frontend
 | Catalog API docs (Swagger) | <http://localhost:4000/api-docs/catalog> |
 | Theme API docs (Swagger) | <http://localhost:4000/api-docs/themes> |
 
-In development, verification codes are printed in the Auth Service terminal.
+After the first setup, one command from the root folder starts the gateway and all the services:
+
+```bash
+npm run dev:backend
+```
+
+In development, login and verification codes are printed in the Auth Service terminal, or on the `auth` lines of `dev:backend`. Sending them by SMS or email is not built yet.
 
 ### Create an admin or vendor
 
@@ -146,7 +152,11 @@ SET role_id = (SELECT id FROM roles WHERE name = 'ADMIN')
 WHERE email = 'you@example.com';
 ```
 
-Log in again afterwards, because the role is stored in the access token.
+For an account that logs in by mobile, use `WHERE phone = '+919876543210'` instead.
+
+Log in again afterwards, because the role is stored in the access token. Admins then see "Admin panel" in the account menu, which opens <http://localhost:5173/admin>.
+
+To run the Auth Service tests, create a database named `auth_test_db` in the same way as `auth_db`, then run `npm test` in its folder.
 
 ## Catalog
 

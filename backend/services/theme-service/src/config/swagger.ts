@@ -43,7 +43,7 @@ export const swaggerSpec = swaggerJsdoc({
             fontFamily: {
               type: "string",
               maxLength: 200,
-              example: "Roboto, Arial, sans-serif",
+              example: "Poppins, Arial, sans-serif",
             },
             borderRadius: {
               type: "integer",

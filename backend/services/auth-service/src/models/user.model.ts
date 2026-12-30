@@ -4,9 +4,15 @@ import type Role from "./role.model.js";
 
 class User extends Model {
   declare id: string;
-  declare name: string;
-  declare email: string;
-  declare passwordHash: string;
+  /** Null until someone who signed up by phone sets it. */
+  declare name: string | null;
+  /** Every user has an email, a phone number, or both. */
+  declare email: string | null;
+  /** In the form +919876543210. */
+  declare phone: string | null;
+  /** Null for someone who signed up by phone. */
+  declare passwordHash: string | null;
+  declare whatsappUpdates: boolean;
   declare roleId: string;
   declare status: string;
   declare emailVerified: boolean;
@@ -25,17 +31,28 @@ User.init(
     },
     name: {
       type: DataTypes.STRING(100),
-      allowNull: false,
+      allowNull: true,
     },
     email: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
+      unique: true,
+    },
+    phone: {
+      type: DataTypes.STRING(16),
+      allowNull: true,
       unique: true,
     },
     passwordHash: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
       field: "password_hash",
+    },
+    whatsappUpdates: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      field: "whatsapp_updates",
     },
     roleId: {
       type: DataTypes.UUID,

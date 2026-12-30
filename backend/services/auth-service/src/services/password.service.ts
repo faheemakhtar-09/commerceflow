@@ -56,6 +56,13 @@ export const changePassword = async (
     if (!user || user.status !== "ACTIVE") {
       throw new AppError(401, "UNAUTHORIZED", "Please log in to continue");
     }
+    if (!user.passwordHash) {
+      throw new AppError(
+        400,
+        "PASSWORD_NOT_SET",
+        "This account logs in with a code and has no password",
+      );
+    }
     if (!(await compareHash(currentPassword, user.passwordHash))) {
       throw new AppError(
         400,

@@ -4,10 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "dev": "concurrently -n gateway,auth,catalog,theme -c blue,green,yellow,magenta \"npm --prefix api-gateway run dev\" \"npm --prefix services/auth-service run dev\" \"npm --prefix services/catalog-service run dev\" \"npm --prefix services/theme-service run dev\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
 }

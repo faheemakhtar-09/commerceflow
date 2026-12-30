@@ -66,7 +66,7 @@ test("a new theme is inactive and gets the defaults", async () => {
   expect(theme).toEqual({
     ...summer,
     id: theme.id,
-    fontFamily: "Roboto, Arial, sans-serif",
+    fontFamily: "Poppins, Arial, sans-serif",
     borderRadius: 4,
     logoUrl: null,
     isActive: false,

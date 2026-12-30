@@ -2,7 +2,6 @@ import type { Transaction } from "sequelize";
 import { env } from "../config/env.js";
 import {
     OTP_EXPIRY_MS,
-    OTP_LIMIT_WINDOW_MS,
     OTP_MAX_ATTEMPTS,
     OTP_MAX_PER_WINDOW,
     OTP_RESEND_WAIT_MS,
@@ -15,10 +14,8 @@ import * as otpRepository from "../repositories/otp.repository.js";
 import * as userRepository from "../repositories/user.repository.js";
 import { generateOTP } from "../utils/generate-otp.js";
 import { compareHash, hashData } from "../utils/hash.js";
+import { assertCanRequestCode, assertCodeUsable } from "../utils/otp-rules.js";
 import { generateResetToken, hashResetToken } from "../utils/reset-token.js";
-
-const plural = (count: number, unit: string) =>
-    `${count} ${unit}${count === 1 ? "" : "s"}`;
 
 const assertCanRequestOtp = async (
     userId: string,
@@ -39,35 +36,7 @@ const assertCanRequestOtp = async (
         OTP_MAX_PER_WINDOW,
         transaction,
     );
-
-    const resendWaitMs = latest
-        ? latest.createdAt.getTime() + OTP_RESEND_WAIT_MS - now
-        : 0;
-    const limitWaitMs = limiting
-        ? limiting.createdAt.getTime() + OTP_LIMIT_WINDOW_MS - now
-        : 0;
-
-    const retryAfterSeconds = Math.ceil(
-        Math.max(resendWaitMs, limitWaitMs) / 1000,
-    );
-    if (retryAfterSeconds <= 0) return;
-
-    if (limitWaitMs > resendWaitMs) {
-        const minutes = Math.ceil(retryAfterSeconds / 60);
-        throw new AppError(
-            429,
-            "OTP_LIMIT_REACHED",
-            `Too many codes requested. Try again in ${plural(minutes, "minute")}`,
-            { retryAfterSeconds },
-        );
-    }
-
-    throw new AppError(
-        429,
-        "OTP_RESEND_TOO_SOON",
-        `Please wait ${plural(retryAfterSeconds, "second")} before requesting a new code`,
-        { retryAfterSeconds },
-    );
+    assertCanRequestCode(latest, limiting, now);
 };
 
 const findUserForOtp = async (
@@ -146,20 +115,7 @@ const checkOtp = async (email: string, purpose: OtpPurpose, otp: string) => {
             transaction,
         );
         const now = new Date();
-        if (!latest || latest.verifiedAt || latest.expiresAt <= now) {
-            throw new AppError(
-                400,
-                "OTP_EXPIRED",
-                "This code has expired. Please request a new one",
-            );
-        }
-        if (latest.attempts >= OTP_MAX_ATTEMPTS) {
-            throw new AppError(
-                429,
-                "OTP_ATTEMPTS_EXCEEDED",
-                "Too many incorrect attempts. Please request a new code",
-            );
-        }
+        assertCodeUsable(latest, now);
 
         if (!(await compareHash(otp, latest.otpHash))) {
             const attempts = latest.attempts + 1;

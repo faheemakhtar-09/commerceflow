@@ -7,7 +7,8 @@
     "dev": "node --env-file=.env --import tsx --watch src/server.ts",
     "build": "tsc",
     "start": "node --env-file=.env dist/server.js",
-    "test": "jest",
+    "pretest": "DB_NAME=auth_test_db npm run migrate",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
     "migrate": "node --env-file=.env --import tsx src/database/migrate.ts"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 import { sequelize } from "../database/connection.js";
 import { AppError } from "../errors/app-error.js";
-import type { User } from "../models/index.js";
+import { Role, type User } from "../models/index.js";
 import * as refreshTokenRepository from "../repositories/refresh-token.repository.js";
 import * as userRepository from "../repositories/user.repository.js";
 import type { UserStatus } from "../validators/user.validator.js";
@@ -9,6 +9,7 @@ export const toUserResponse = (user: User) => ({
   id: user.id,
   name: user.name,
   email: user.email,
+  phone: user.phone,
   role: user.role.name,
   status: user.status,
 });
@@ -18,6 +19,12 @@ const toProfileResponse = (user: User) => ({
   emailVerified: user.emailVerified,
   createdAt: user.createdAt,
 });
+
+export const getCustomerRoleId = async (): Promise<string> => {
+  const role = await Role.findOne({ where: { name: "CUSTOMER" } });
+  if (!role) throw new Error("Customer role is not configured");
+  return role.id;
+};
 
 const userNotFound = () =>
   new AppError(404, "USER_NOT_FOUND", "User not found");

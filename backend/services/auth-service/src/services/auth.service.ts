@@ -1,10 +1,9 @@
 import bcrypt from "bcrypt";
 import * as userRepository from "../repositories/user.repository.js";
-import Role from "../models/role.model.js";
 import { AppError } from "../errors/app-error.js";
 import { compareHash } from "../utils/hash.js";
 import * as tokenService from "./token.service.js";
-import { getActiveUser, toUserResponse } from "./user.service.js";
+import { getActiveUser, getCustomerRoleId, toUserResponse } from "./user.service.js";
 
 interface RegisterInput {
   name: string;
@@ -23,21 +22,13 @@ export const register = async (input: RegisterInput) => {
     throw new AppError(409, "EMAIL_ALREADY_REGISTERED", "Email already registered");
   }
 
-  const customerRole = await Role.findOne({
-    where: { name: "CUSTOMER" },
-  });
-
-  if (!customerRole) {
-    throw new Error("Customer role is not configured");
-  }
-
   const passwordHash = await bcrypt.hash(input.password, 12);
 
   const user = await userRepository.createUser({
     name: input.name,
     email: input.email,
     passwordHash,
-    roleId: customerRole.id,
+    roleId: await getCustomerRoleId(),
   });
 
   return {
@@ -52,7 +43,10 @@ export const register = async (input: RegisterInput) => {
 export const login = async (input: LoginInput) => {
   const user = await userRepository.findByEmailWithRole(input.email);
 
-  if (!user || !(await compareHash(input.password, user.passwordHash))) {
+  if (
+    !user?.passwordHash ||
+    !(await compareHash(input.password, user.passwordHash))
+  ) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   }
 
